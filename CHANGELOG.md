@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.4 (private test build)
+
+- Activate the low-battery profile at or below its configured percentage (inclusive). Boundary and AC transition covered by automated checks.
+- Persist appearance preference (system default, light, dark). WinForms applies it at application restart on Windows 11; high contrast and older Windows retain native colors.
+- Keep 1.0.3 energy saver handling and the tested HID, power-priority and autostart logic. Documentation now records successful 1.0.3 physical tests. New threshold and dark appearance await physical verification.
+
 ## 1.0.3 (private test build)
 
 - Use modern GUID_ENERGY_SAVER_STATUS on Windows 11 24H2 and later; older systems retain GUID_POWER_SAVING_STATUS.

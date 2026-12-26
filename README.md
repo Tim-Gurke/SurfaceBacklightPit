@@ -10,26 +10,27 @@ Free, open-source Windows tray utility for the Surface Pro keyboard backlight ti
 
 [Download test build](https://github.com/Tim-Gurke/SurfaceBacklightPit/actions) · [Setup](#setup-portable-no-installer) · [FAQ](#faq)
 
-> Version 1.0.3: private test build, not a public release. The previous 1.0.0-rc.1 is withdrawn from testing after a Windows crash; cause not confirmed.
+> Version 1.0.4: private test build, not a public release. The previous 1.0.0-rc.1 is withdrawn from testing after a Windows crash; cause not confirmed.
 
 ## Features
 
-- Separate AC (60 s by default), battery (30 s) and optional low-battery profile (below 30% by default, Windows default). Low-battery threshold adjustable in 5% increments; AC takes priority over the percentage threshold. Independently enable the Windows energy saver profile (Windows default duration by default); when reported active, it takes priority even on AC. The UI shows the selected profile, duration and Windows saver status. If the status is unknown, the AC/battery/threshold profiles remain in effect.
+- Separate AC (60 s by default), battery (30 s) and optional low-battery profile (at or below 30% by default, Windows default). Low-battery threshold adjustable in 5% increments, including the selected percentage; AC takes priority over the percentage threshold. Independently enable the Windows energy saver profile (Windows default duration by default); when reported active, it takes priority even on AC. The UI shows the selected profile, duration and Windows saver status. If the status is unknown, the AC/battery/threshold profiles remain in effect.
 - Windows default, ~30–120 seconds in 10-second increments, ~5/10 minutes, or always on.
 - Optional mouse and touch activity, toggleable 60-second light test, optional autostart and tray controls.
 - Automatic pause when locked or suspended; optional pause when the display is off.
 - Interface: English, Deutsch, Français, Español, हिन्दी.
+- Appearance: Windows system default (initial setting), Light or Dark. On Windows 11 the chosen appearance applies after completely exiting and reopening the application. Windows high-contrast settings take precedence.
 - No installation, telemetry, custom driver, firmware modification or simulated keystrokes.
 
 The tray icon is white with amber rays when control or the light test is active. It does not measure the actual LED state.
 
-**Compatibility:** HID command and app verified by the developer on Surface Pro (2017 / Surface Pro 5) with Type Cover USB VID:PID 045E:09C0. The 1.0.2 build's HID control, autostart and settings restoration were verified on the developer's Surface; its Windows energy saver detection remained incorrect. The new detection in 1.0.3 and other models still need physical testing. Unknown devices are rejected. Windows x64; Windows 10 not yet tested.
+**Compatibility:** HID command and app verified by the developer on Surface Pro (2017 / Surface Pro 5) with Type Cover USB VID:PID 045E:09C0. The HID control, autostart, settings restoration, Windows energy saver detection and the transition from low battery to AC were verified on the developer's Surface through 1.0.3. The inclusive threshold and appearance in 1.0.4 and other models still need physical testing. Unknown devices are rejected. Windows x64; Windows 10 not yet tested.
 
 ## Setup (portable, no installer)
 
 1. Download the Windows x64 ZIP from the [latest successful Actions build](https://github.com/Tim-Gurke/SurfaceBacklightPit/actions) while testing. A stable release is not published yet.
 2. Extract the entire ZIP into a permanent folder, e.g. `C:\Tools\SurfaceBacklightPit`.
-3. Check the SHA-256 hash against `SHA256SUMS.txt` from the official build using PowerShell: `Get-FileHash .\SurfaceBacklightPit-1.0.3.exe -Algorithm SHA256`. Scan the file with your antivirus. A matching hash checks integrity, not safety.
+3. Check the SHA-256 hash against `SHA256SUMS.txt` from the official build using PowerShell: `Get-FileHash .\SurfaceBacklightPit-1.0.4.exe -Algorithm SHA256`. Scan the file with your antivirus. A matching hash checks integrity, not safety.
 4. Open the executable normally. If Microsoft Defender SmartScreen identifies an unrecognized app, it may show the following warning (German Windows shown). Only proceed if you have verified the source, trust the file and your security scan is clear. Never ignore a malware detection or circumvent administrator policy.
 
 <img src="docs/images/smartscreen-1.webp" width="480" alt="SmartScreen: More info" />
@@ -45,12 +46,12 @@ The dialog may offer **Run anyway** for a verified, trusted download. This start
 
 <img src="docs/images/tray.webp" width="290" alt="SurfaceBacklightPit keyboard icon with amber rays in the Windows 11 tray" />
 
-Click the upward arrow in the notification area to show hidden icons, then drag the keyboard icon to the visible tray near the clock. Alternatively open Settings → Personalization → Taskbar → Other system tray icons and switch on SurfaceBacklightPit (the label may vary with Windows version). The application must be running to appear. The screenshot shows the unchanged tray icon; a current application-window screenshot will be added after 1.0.3 hardware testing.
+Click the upward arrow in the notification area to show hidden icons, then drag the keyboard icon to the visible tray near the clock. Alternatively open Settings → Personalization → Taskbar → Other system tray icons and switch on SurfaceBacklightPit (the label may vary with Windows version). The application must be running to appear. The screenshot shows the unchanged tray icon; a current application-window screenshot will be added after 1.0.4 hardware testing.
 
 ## FAQ
 
 **Do I need to install SurfaceBacklightPit?**  
-No. Download the Windows x64 ZIP from the [latest successful GitHub Actions build](https://github.com/Tim-Gurke/SurfaceBacklightPit/actions), extract it completely to a permanent folder such as `C:\Tools\SurfaceBacklightPit\`, and launch `SurfaceBacklightPit-1.0.3.exe`. No installer and no separate .NET runtime installation are required; the runtime is bundled. Scan the executable with your antivirus before running it.
+No. Download the Windows x64 ZIP from the [latest successful GitHub Actions build](https://github.com/Tim-Gurke/SurfaceBacklightPit/actions), extract it completely to a permanent folder such as `C:\Tools\SurfaceBacklightPit\`, and launch `SurfaceBacklightPit-1.0.4.exe`. No installer and no separate .NET runtime installation are required; the runtime is bundled. Scan the executable with your antivirus before running it.
 
 **Do I need administrator rights?**  
 Try launching normally first. If the HID access is denied (Win32 error 5), close the program via the tray menu and test once using Run as administrator. Automatic startup does not elevate privileges. Whether standard-user access works on every system has not yet been verified.
@@ -61,9 +62,12 @@ Click Start light test when the backlight is dark. Stop it with the same button,
 **Does it start automatically with Windows?**  
 Only if you enable Start with Windows. The saved control switch and other settings are restored; at sign-in the app opens in the tray and waits five seconds before automatic light commands. A shortcut is created in the current user's Startup folder; no service or registry startup entry is created. Keep the executable at the same path. If you move it or upgrade to a versioned filename, disable autostart in the old version before exiting and enable it again in the new version.
 
-The autostart entry also appears in Task Manager → Startup apps. The screenshot documents the verified 1.0.2 autostart; the 1.0.3 executable adds the developer name Tim-Gurke in the file metadata.
+The autostart entry also appears in Task Manager → Startup apps. The screenshot documents the verified 1.0.2 autostart; the executable includes developer name Tim-Gurke in the file metadata.
 
 <img src="docs/images/autostart.webp" width="640" alt="SurfaceBacklightPit enabled in Windows 11 Task Manager Startup apps" />
+
+**How do I change light or dark appearance?**  
+Choose System default, Light or Dark under Appearance. Exit via the tray menu and reopen the EXE to apply the choice (a Windows restart is not necessary). In System default the Windows application color mode is read at application startup; if Windows changes mode while the tool is running, reopen the tool. Native light/accessible colors remain in use on unsupported Windows or high-contrast configurations.
 
 **Where are my settings stored?**  
 Locally in `%LOCALAPPDATA%\SurfaceBacklightPit\settings.json`. The app has no cloud account, telemetry or network access implemented. It measures session idle time or, in optional keyboard-only mode, receives only raw input headers to note keyboard activity timestamps. It does not retrieve key codes, typed keys or text.
@@ -94,7 +98,7 @@ Install the .NET 10 SDK on Windows and run:
 dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish
 ```
 
-GitHub Actions builds the portable x64 executable and runs profile-priority checks. The 1.0.3 test artifact is built on the test/1.0.3 branch.
+GitHub Actions builds the portable x64 executable and runs profile-priority checks. The 1.0.4 test artifact is built on the test/1.0.4 branch.
 
 ## Compatibility feedback
 

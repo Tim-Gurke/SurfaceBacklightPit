@@ -10,12 +10,13 @@ internal sealed class MainWindow : Form
     private readonly bool startHidden;
     private readonly TableLayoutPanel layout;
     private readonly CheckBox enabled = new(), startup = new(), pauseDisplay = new(), mouseActivity = new(), lowEnabled = new(), energyEnabled = new();
-    private readonly ComboBox ac = new(), battery = new(), saver = new(), threshold = new(), energyDuration = new(), language = new();
-    private readonly Label heading = new(), status = new(), power = new(), acLabel = new(), batteryLabel = new(), saverLabel = new(), thresholdLabel = new(), languageLabel = new(), hint = new(), energyLabel = new(), energyState = new(), profileLabel = new();
+    private readonly ComboBox ac = new(), battery = new(), saver = new(), threshold = new(), energyDuration = new(), language = new(), theme = new();
+    private readonly Label heading = new(), status = new(), power = new(), acLabel = new(), batteryLabel = new(), saverLabel = new(), thresholdLabel = new(), languageLabel = new(), hint = new(), energyLabel = new(), energyState = new(), profileLabel = new(), themeLabel = new();
     private readonly Button test = new(), scan = new(), hide = new();
     private readonly NotifyIcon tray = new();
     private readonly ToolStripMenuItem openItem = new(), pauseItem = new(), exitItem = new();
     private readonly System.Windows.Forms.Timer timer = new() { Interval = 1000 };
+    private static readonly string[] ThemeModes = ["system", "light", "dark"];
     private static readonly int[] Modes = [0, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 300, 600, -1];
     private static readonly int[] Thresholds = Enumerable.Range(1, 19).Select(i => i * 5).ToArray();
     private readonly Icon inactiveIcon = LoadIcon("SurfaceBacklightPit.ico"), activeIcon = LoadIcon("SurfaceBacklightPitActive.ico");
@@ -39,20 +40,27 @@ internal sealed class MainWindow : Form
     internal MainWindow(bool startHidden)
     {
         this.startHidden = startHidden;
-        Text = "SurfaceBacklightPit 1.0.3";
+        Text = "SurfaceBacklightPit 1.0.4";
         Icon = inactiveIcon;
         Font = new Font("Segoe UI", 10);
         AutoScaleMode = AutoScaleMode.Dpi;
         ClientSize = new Size(590, 720);
         MinimumSize = new Size(420, 400);
         StartPosition = FormStartPosition.CenterScreen;
-        BackColor = Color.FromArgb(245, 248, 251);
-        ForeColor = Color.FromArgb(27, 38, 53);
+        bool highContrast = SystemInformation.HighContrast;
+#pragma warning disable WFO5001 // WinForms .NET 10 color-mode API
+        bool dark = !highContrast && OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22000) && Application.IsDarkModeEnabled;
+#pragma warning restore WFO5001
+        if (!highContrast)
+        {
+            BackColor = dark ? Color.FromArgb(30, 32, 35) : Color.FromArgb(245, 248, 251);
+            ForeColor = dark ? Color.FromArgb(242, 244, 247) : Color.FromArgb(27, 38, 53);
+        }
 
-        layout = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(22), ColumnCount = 2, RowCount = 17, AutoScroll = true };
+        layout = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(22), ColumnCount = 2, RowCount = 18, AutoScroll = true };
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 46));
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 54));
-        for (int i = 0; i < 17; i++) layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        for (int i = 0; i < 18; i++) layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         Controls.Add(layout);
 
         void Wide(Control c, int row)
@@ -67,7 +75,8 @@ internal sealed class MainWindow : Form
         heading.Text = "SurfaceBacklightPit";
         Wide(heading, 0);
         status.AutoSize = false; status.Height = 76; status.Padding = new Padding(10);
-        status.BackColor = Color.FromArgb(226, 238, 248);
+        status.BackColor = highContrast ? SystemColors.Control : dark ? Color.FromArgb(40, 58, 76) : Color.FromArgb(226, 238, 248);
+        if (highContrast) status.ForeColor = SystemColors.ControlText;
         Wide(status, 1);
         power.AutoSize = true; Wide(power, 2);
         profileLabel.AutoSize = true; Wide(profileLabel, 3);
@@ -78,6 +87,11 @@ internal sealed class MainWindow : Form
             label.Margin = new Padding(0, 5, 6, 12);
             box.DropDownStyle = ComboBoxStyle.DropDownList; box.Dock = DockStyle.Top;
             box.Margin = new Padding(0, 3, 0, 12);
+            if (dark)
+            {
+                box.BackColor = Color.FromArgb(43, 46, 50);
+                box.ForeColor = ForeColor;
+            }
             layout.Controls.Add(label, 0, row); layout.Controls.Add(box, 1, row);
         }
         Pair(acLabel, ac, 5); Pair(batteryLabel, battery, 6);
@@ -96,16 +110,32 @@ internal sealed class MainWindow : Form
         Pair(languageLabel, language, 14);
         language.Items.AddRange(Localization.Names);
         language.SelectedIndex = Array.IndexOf(Localization.Codes, settings.Language);
+        Pair(themeLabel, theme, 15);
+        theme.Enabled = OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22000) && !highContrast;
         hint.AutoSize = true; hint.MaximumSize = new Size(475, 0);
-        hint.ForeColor = Color.FromArgb(76, 91, 109); Wide(hint, 15);
+        if (!highContrast) hint.ForeColor = dark ? Color.FromArgb(183, 192, 204) : Color.FromArgb(76, 91, 109);
+        Wide(hint, 16);
         var buttons = new FlowLayoutPanel { AutoSize = true, WrapContents = true };
         foreach (var b in new[] { test, scan, hide })
         {
             b.AutoSize = true; b.Padding = new Padding(5, 4, 5, 4); b.Margin = new Padding(0, 0, 8, 0);
             buttons.Controls.Add(b);
         }
-        test.BackColor = Color.FromArgb(32, 99, 164); test.ForeColor = Color.White; test.FlatStyle = FlatStyle.Flat;
-        Wide(buttons, 16);
+        if (!highContrast)
+        {
+            test.BackColor = Color.FromArgb(32, 99, 164); test.ForeColor = Color.White; test.FlatStyle = FlatStyle.Flat;
+            if (dark)
+            {
+                foreach (var b in new[] { scan, hide })
+                {
+                    b.BackColor = Color.FromArgb(43, 46, 50);
+                    b.ForeColor = ForeColor;
+                    b.FlatStyle = FlatStyle.Flat;
+                    b.FlatAppearance.BorderColor = Color.FromArgb(96, 103, 113);
+                }
+            }
+        }
+        Wide(buttons, 17);
         var menu = new ContextMenuStrip();
         menu.Items.AddRange([openItem, pauseItem, new ToolStripSeparator(), exitItem]);
         tray.Icon = Icon; tray.Text = "SurfaceBacklightPit"; tray.ContextMenuStrip = menu; tray.Visible = true;
@@ -139,6 +169,21 @@ internal sealed class MainWindow : Form
             settings.Language = Localization.Codes[language.SelectedIndex];
             ApplyLanguage(); SaveAndReset(); FitWindow();
         };
+        theme.SelectedIndexChanged += (_, _) =>
+        {
+            if (initializing || theme.SelectedIndex < 0) return;
+            string previous = settings.Theme;
+            settings.Theme = ThemeModes[theme.SelectedIndex];
+            try { settings.Save(); }
+            catch (Exception ex)
+            {
+                settings.Theme = previous;
+                initializing = true;
+                theme.SelectedIndex = Math.Max(0, Array.IndexOf(ThemeModes, previous));
+                initializing = false;
+                MessageBox.Show(ex.Message, "SurfaceBacklightPit");
+            }
+        };
         ApplyLanguage();
         initializing = false;
         timer.Tick += async (_, _) => await TickAsync();
@@ -165,11 +210,15 @@ internal sealed class MainWindow : Form
         acLabel.Text = T("Netzbetrieb", "Plugged in");
         batteryLabel.Text = T("Akkubetrieb", "On battery");
         lowEnabled.Text = T("Profil bei niedrigem Akkustand", "Low battery profile");
-        thresholdLabel.Text = T("Akkustand unter", "Battery below");
+        thresholdLabel.Text = T("Akkustand bei oder unter", "Battery at or below");
         saverLabel.Text = T("Leuchtdauer bei niedrigem Akku", "Low battery duration");
         energyEnabled.Text = T("Windows-Energiesparmodus berücksichtigen", "Use Windows energy saver");
         energyLabel.Text = T("Leuchtdauer im Energiesparmodus", "Energy saver duration");
         languageLabel.Text = T("Sprache", "Language");
+        themeLabel.Text = T("Darstellung (App-Neustart)", "Appearance (app restart)");
+        theme.Items.Clear();
+        theme.Items.AddRange([T("Systemdarstellung", "System default"), T("Hell", "Light"), T("Dunkel", "Dark")]);
+        theme.SelectedIndex = Math.Max(0, Array.IndexOf(ThemeModes, settings.Theme));
         startup.Text = T("Mit Windows starten (Infobereich)", "Start with Windows (tray)");
         pauseDisplay.Text = T("Bei ausgeschaltetem Display pausieren", "Pause when display is off");
         mouseActivity.Text = T("Auch Maus und Touch aktivieren das Licht", "Mouse and touch also activate the light");

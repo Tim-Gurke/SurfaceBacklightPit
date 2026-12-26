@@ -7,7 +7,7 @@ static void Check(ProfileKind expected, bool ac, bool battery, int percent,
 }
 Check(ProfileKind.Ac, true, false, 25);
 Check(ProfileKind.Battery, false, true, 80);
-Check(ProfileKind.Battery, false, true, 60);
+Check(ProfileKind.LowBattery, false, true, 60);
 Check(ProfileKind.LowBattery, false, true, 45);
 Check(ProfileKind.EnergySaver, false, true, 25, saver: true);
 Check(ProfileKind.EnergySaver, true, false, 100, saver: true);
@@ -31,4 +31,8 @@ CheckSaver(3, true, null);
 CheckSaver(-1, false, null);
 Check(ProfileKind.EnergySaver, false, true, 47, low: false, saver: ProfileSelection.DecodeSaverStatus(2, true));
 Check(ProfileKind.Battery, false, true, 47, low: false, saver: ProfileSelection.DecodeSaverStatus(0, true));
-Console.WriteLine("21 profile and energy-saver checks passed.");
+Check(ProfileKind.Battery, false, true, 41, threshold: 40);
+Check(ProfileKind.LowBattery, false, true, 40, threshold: 40);
+Check(ProfileKind.LowBattery, false, true, 39, threshold: 40);
+Check(ProfileKind.Ac, true, false, 39, threshold: 40);
+Console.WriteLine("25 profile, threshold and energy-saver checks passed.");

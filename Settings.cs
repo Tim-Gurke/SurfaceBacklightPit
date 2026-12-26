@@ -15,6 +15,7 @@ internal sealed class Settings
     public int LowThreshold { get; set; } = 30;
     public bool PauseDisplay { get; set; } = true;
     public bool IncludeMouse { get; set; } = true;
+    public string Theme { get; set; } = "system";
     public string Language { get; set; } = Localization.Normalize(System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);
     private static string DirectoryPath => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SurfaceBacklightPit");
     private static string FilePath => Path.Combine(DirectoryPath, "settings.json");
@@ -29,6 +30,7 @@ internal sealed class Settings
             s.EnergyDuration = Valid(s.EnergyDuration) ? s.EnergyDuration : 0;
             if (s.LowThreshold < 5 || s.LowThreshold > 95 || s.LowThreshold % 5 != 0) s.LowThreshold = 30;
             s.Language = Localization.Normalize(s.Language);
+            s.Theme = s.Theme is "system" or "light" or "dark" ? s.Theme : "system";
             return s;
         }
         catch { return new(); }
