@@ -9,6 +9,8 @@ internal sealed class Settings
     public int Ac { get; set; } = 60;
     public int Battery { get; set; } = 30;
     public int Saver { get; set; } = 0;
+    public bool EnergyEnabled { get; set; }
+    public int EnergyDuration { get; set; } = 0;
     public bool LowEnabled { get; set; } = true;
     public int LowThreshold { get; set; } = 30;
     public bool PauseDisplay { get; set; } = true;
@@ -24,6 +26,7 @@ internal sealed class Settings
             s.Ac = Valid(s.Ac) ? s.Ac : 0;
             s.Battery = Valid(s.Battery) ? s.Battery : 0;
             s.Saver = Valid(s.Saver) ? s.Saver : 0;
+            s.EnergyDuration = Valid(s.EnergyDuration) ? s.EnergyDuration : 0;
             if (s.LowThreshold < 5 || s.LowThreshold > 95 || s.LowThreshold % 5 != 0) s.LowThreshold = 30;
             s.Language = Localization.Normalize(s.Language);
             return s;
@@ -38,7 +41,29 @@ internal sealed class Settings
         File.Move(FilePath + ".tmp", FilePath, true);
     }
     private static string Shortcut => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Startup), "SurfaceBacklightPit.lnk");
-    public static bool AutoStart => File.Exists(Shortcut);
+    public static bool AutoStart
+    {
+        get
+        {
+            if (!File.Exists(Shortcut)) return false;
+            object? shell = null, link = null;
+            try
+            {
+                var type = Type.GetTypeFromProgID("WScript.Shell");
+                if (type == null) return false;
+                shell = Activator.CreateInstance(type);
+                link = ((dynamic)shell!).CreateShortcut(Shortcut);
+                string target = ((dynamic)link).TargetPath;
+                return string.Equals(target, Application.ExecutablePath, StringComparison.OrdinalIgnoreCase);
+            }
+            catch { return false; }
+            finally
+            {
+                if (link != null) Marshal.FinalReleaseComObject(link);
+                if (shell != null) Marshal.FinalReleaseComObject(shell);
+            }
+        }
+    }
     public static void SetAutoStart(bool on)
     {
         if (!on) { File.Delete(Shortcut); return; }

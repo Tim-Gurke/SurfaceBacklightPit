@@ -6,6 +6,17 @@ internal static class Localization
     public static string Normalize(string? code) => Codes.Contains(code) ? code! : "en";
     private static readonly Dictionary<string, string[]> Text = new()
     {
+        ["Use Windows energy saver"] = ["Utiliser l’économiseur d’énergie Windows", "Usar el ahorro de energía de Windows", "Windows ऊर्जा बचत मोड का उपयोग करें"],
+        ["Energy saver duration"] = ["Durée en économie d’énergie", "Duración en ahorro de energía", "ऊर्जा बचत में अवधि"],
+        ["Windows energy saver"] = ["Économiseur d’énergie Windows", "Ahorro de energía de Windows", "Windows ऊर्जा बचत मोड"],
+        ["Low battery"] = ["Batterie faible", "Batería baja", "कम बैटरी"],
+        ["Active profile: "] = ["Profil actif : ", "Perfil activo: ", "सक्रिय प्रोफ़ाइल: "],
+        ["Control off · profile when enabled: "] = ["Gestion désactivée · profil à l’activation : ", "Control desactivado · perfil al activar: ", "नियंत्रण बंद · चालू करने पर प्रोफ़ाइल: "],
+        ["Windows energy saver: "] = ["Économiseur d’énergie Windows : ", "Ahorro de energía de Windows: ", "Windows ऊर्जा बचत मोड: "],
+        ["not used"] = ["non utilisé", "no utilizado", "उपयोग नहीं"],
+        ["active"] = ["actif", "activo", "सक्रिय"],
+        ["inactive"] = ["inactif", "inactivo", "निष्क्रिय"],
+        ["status unknown · battery threshold still applies"] = ["état inconnu · le seuil de batterie reste applicable", "estado desconocido · se mantiene el umbral de batería", "स्थिति अज्ञात · बैटरी सीमा अभी भी लागू है"],
         ["Enable backlight control"] = ["Activer la gestion du rétroéclairage", "Activar el control de retroiluminación", "बैकलाइट नियंत्रण चालू करें"],
         ["Plugged in"] = ["Sur secteur", "Con corriente", "बिजली से जुड़ा"],
         ["On battery"] = ["Sur batterie", "Con batería", "बैटरी पर"],

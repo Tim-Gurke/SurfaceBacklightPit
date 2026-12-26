@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.2 (private test build)
+
+- Restores saved control state and all profiles on restart; optional per-user autostart, with a five-second startup delay.
+- Optional independent Windows energy saver profile using Windows power-setting notifications. Unknown status falls back to the existing battery/AC profile logic. Active profile and status shown separately.
+- Versioned portable executable and SHA-256 checksum; automated profile priority checks.
+- HID code unchanged from 1.0.1. Physical testing and final screenshots pending.
+
 ## 1.0.1 (private diagnostic build)
 
 - Renamed to SurfaceBacklightPit. New settings folder; shared single-instance guard with previous versions.

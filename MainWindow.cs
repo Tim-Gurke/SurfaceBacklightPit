@@ -9,9 +9,9 @@ internal sealed class MainWindow : Form
     private readonly Settings settings = Settings.Load();
     private readonly bool startHidden;
     private readonly TableLayoutPanel layout;
-    private readonly CheckBox enabled = new(), startup = new(), pauseDisplay = new(), mouseActivity = new(), lowEnabled = new();
-    private readonly ComboBox ac = new(), battery = new(), saver = new(), threshold = new(), language = new();
-    private readonly Label heading = new(), status = new(), power = new(), acLabel = new(), batteryLabel = new(), saverLabel = new(), thresholdLabel = new(), languageLabel = new(), hint = new();
+    private readonly CheckBox enabled = new(), startup = new(), pauseDisplay = new(), mouseActivity = new(), lowEnabled = new(), energyEnabled = new();
+    private readonly ComboBox ac = new(), battery = new(), saver = new(), threshold = new(), energyDuration = new(), language = new();
+    private readonly Label heading = new(), status = new(), power = new(), acLabel = new(), batteryLabel = new(), saverLabel = new(), thresholdLabel = new(), languageLabel = new(), hint = new(), energyLabel = new(), energyState = new(), profileLabel = new();
     private readonly Button test = new(), scan = new(), hide = new();
     private readonly NotifyIcon tray = new();
     private readonly ToolStripMenuItem openItem = new(), pauseItem = new(), exitItem = new();
@@ -24,27 +24,30 @@ internal sealed class MainWindow : Form
     private bool initializing = true, quitting, locked, sleeping, busy, displayOff, displayKnown, finalPulse;
     private long nextPulse, previousIdle = -1;
     private int previousMode = int.MinValue;
-    private IntPtr powerNotification;
+    private IntPtr powerNotification, saverNotification;
+    private bool? windowsSaver;
+    private long startupReadyAt;
+    private static Guid PowerSavingStatus = new("e00958c0-c213-4ace-ac77-fecced2eeea5");
     private static Guid ConsoleDisplayState = new("6fe69556-704a-47a0-8f24-c28d936fda47");
     private string T(string de, string en) => Localization.T(settings.Language, de, en);
 
     internal MainWindow(bool startHidden)
     {
         this.startHidden = startHidden;
-        Text = "SurfaceBacklightPit 1.0.1";
+        Text = "SurfaceBacklightPit 1.0.2";
         Icon = inactiveIcon;
         Font = new Font("Segoe UI", 10);
         AutoScaleMode = AutoScaleMode.Dpi;
-        ClientSize = new Size(550, 590);
+        ClientSize = new Size(590, 720);
         MinimumSize = new Size(420, 400);
         StartPosition = FormStartPosition.CenterScreen;
         BackColor = Color.FromArgb(245, 248, 251);
         ForeColor = Color.FromArgb(27, 38, 53);
 
-        layout = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(22), ColumnCount = 2, RowCount = 13, AutoScroll = true };
+        layout = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(22), ColumnCount = 2, RowCount = 17, AutoScroll = true };
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 46));
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 54));
-        for (int i = 0; i < 13; i++) layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        for (int i = 0; i < 17; i++) layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         Controls.Add(layout);
 
         void Wide(Control c, int row)
@@ -62,9 +65,8 @@ internal sealed class MainWindow : Form
         status.BackColor = Color.FromArgb(226, 238, 248);
         Wide(status, 1);
         power.AutoSize = true; Wide(power, 2);
-        // Test build: no automatic HID command or device enumeration on startup.
-        settings.Enabled = false;
-        enabled.AutoSize = true; enabled.Checked = false; Wide(enabled, 3);
+        profileLabel.AutoSize = true; Wide(profileLabel, 3);
+        enabled.AutoSize = true; enabled.Checked = settings.Enabled; Wide(enabled, 4);
         void Pair(Label label, ComboBox box, int row)
         {
             label.AutoSize = true; label.Anchor = AnchorStyles.Left;
@@ -73,21 +75,24 @@ internal sealed class MainWindow : Form
             box.Margin = new Padding(0, 3, 0, 12);
             layout.Controls.Add(label, 0, row); layout.Controls.Add(box, 1, row);
         }
-        Pair(acLabel, ac, 4); Pair(batteryLabel, battery, 5);
-        lowEnabled.AutoSize = true; lowEnabled.Checked = settings.LowEnabled; Wide(lowEnabled, 6);
+        Pair(acLabel, ac, 5); Pair(batteryLabel, battery, 6);
+        lowEnabled.AutoSize = true; lowEnabled.Checked = settings.LowEnabled; Wide(lowEnabled, 7);
         threshold.Items.AddRange(Thresholds.Select(v => $"{v} %").Cast<object>().ToArray());
-        Pair(thresholdLabel, threshold, 7); Pair(saverLabel, saver, 8);
+        Pair(thresholdLabel, threshold, 8); Pair(saverLabel, saver, 9);
+        energyEnabled.AutoSize = true; energyEnabled.Checked = settings.EnergyEnabled; Wide(energyEnabled, 10);
+        energyState.AutoSize = true; Wide(energyState, 11);
+        Pair(energyLabel, energyDuration, 12);
         var toggles = new FlowLayoutPanel { AutoSize = true, FlowDirection = FlowDirection.TopDown, WrapContents = false };
         startup.AutoSize = pauseDisplay.AutoSize = mouseActivity.AutoSize = true;
         mouseActivity.Checked = settings.IncludeMouse;
         startup.Checked = Settings.AutoStart;
         pauseDisplay.Checked = settings.PauseDisplay;
-        toggles.Controls.Add(mouseActivity); toggles.Controls.Add(pauseDisplay); toggles.Controls.Add(startup); Wide(toggles, 9);
-        Pair(languageLabel, language, 10);
+        toggles.Controls.Add(mouseActivity); toggles.Controls.Add(pauseDisplay); toggles.Controls.Add(startup); Wide(toggles, 13);
+        Pair(languageLabel, language, 14);
         language.Items.AddRange(Localization.Names);
         language.SelectedIndex = Array.IndexOf(Localization.Codes, settings.Language);
         hint.AutoSize = true; hint.MaximumSize = new Size(475, 0);
-        hint.ForeColor = Color.FromArgb(76, 91, 109); Wide(hint, 11);
+        hint.ForeColor = Color.FromArgb(76, 91, 109); Wide(hint, 15);
         var buttons = new FlowLayoutPanel { AutoSize = true, WrapContents = true };
         foreach (var b in new[] { test, scan, hide })
         {
@@ -95,7 +100,7 @@ internal sealed class MainWindow : Form
             buttons.Controls.Add(b);
         }
         test.BackColor = Color.FromArgb(32, 99, 164); test.ForeColor = Color.White; test.FlatStyle = FlatStyle.Flat;
-        Wide(buttons, 12);
+        Wide(buttons, 16);
         var menu = new ContextMenuStrip();
         menu.Items.AddRange([openItem, pauseItem, new ToolStripSeparator(), exitItem]);
         tray.Icon = Icon; tray.Text = "SurfaceBacklightPit"; tray.ContextMenuStrip = menu; tray.Visible = true;
@@ -112,6 +117,8 @@ internal sealed class MainWindow : Form
         saver.SelectedIndexChanged += (_, _) => SaveAndReset();
         threshold.SelectedIndexChanged += (_, _) => SaveAndReset();
         lowEnabled.CheckedChanged += (_, _) => SaveAndReset();
+        energyEnabled.CheckedChanged += (_, _) => SaveAndReset();
+        energyDuration.SelectedIndexChanged += (_, _) => SaveAndReset();
         pauseDisplay.CheckedChanged += (_, _) => SaveAndReset();
         mouseActivity.CheckedChanged += (_, _) => SaveAndReset();
         startup.CheckedChanged += (_, _) =>
@@ -134,6 +141,8 @@ internal sealed class MainWindow : Form
         {
             FitWindow();
             if (startHidden) Hide();
+            startupReadyAt = Environment.TickCount64 + 5000;
+            UpdatePowerProfile();
             timer.Start();
         };
         FormClosing += (_, e) =>
@@ -153,6 +162,8 @@ internal sealed class MainWindow : Form
         lowEnabled.Text = T("Profil bei niedrigem Akkustand", "Low battery profile");
         thresholdLabel.Text = T("Akkustand unter", "Battery below");
         saverLabel.Text = T("Leuchtdauer bei niedrigem Akku", "Low battery duration");
+        energyEnabled.Text = T("Windows-Energiesparmodus berücksichtigen", "Use Windows energy saver");
+        energyLabel.Text = T("Leuchtdauer im Energiesparmodus", "Energy saver duration");
         languageLabel.Text = T("Sprache", "Language");
         startup.Text = T("Mit Windows starten (Infobereich)", "Start with Windows (tray)");
         pauseDisplay.Text = T("Bei ausgeschaltetem Display pausieren", "Pause when display is off");
@@ -164,7 +175,7 @@ internal sealed class MainWindow : Form
         hide.Text = T("Minimieren", "Hide");
         openItem.Text = T("Öffnen", "Open");
         exitItem.Text = T("Beenden", "Exit");
-        foreach (var box in new[] { ac, battery, saver })
+        foreach (var box in new[] { ac, battery, saver, energyDuration })
         {
             box.Items.Clear();
             box.Items.AddRange(Modes.Select(v => v == 0 ? T("Windows-Standard", "Windows default") : v == -1 ? T("Dauerhaft an", "Always on") : v >= 300 ? $"{v / 60} min" : $"{v} s").Cast<object>().ToArray());
@@ -173,9 +184,12 @@ internal sealed class MainWindow : Form
         battery.SelectedIndex = Math.Max(0, Array.IndexOf(Modes, settings.Battery));
         saver.SelectedIndex = Math.Max(0, Array.IndexOf(Modes, settings.Saver));
         threshold.SelectedIndex = Math.Max(0, Array.IndexOf(Thresholds, settings.LowThreshold));
+        energyDuration.SelectedIndex = Math.Max(0, Array.IndexOf(Modes, settings.EnergyDuration));
+        energyDuration.Enabled = energyEnabled.Checked;
         threshold.Enabled = saver.Enabled = lowEnabled.Checked;
         UpdatePauseText();
-        SetStatus(T("Bereit · Gerätesuche manuell starten", "Ready · find device manually"));
+        if (initializing && string.IsNullOrEmpty(status.Text)) SetStatus(T("Bereit · Gerätesuche manuell starten", "Ready · find device manually"));
+        UpdatePowerProfile();
         initializing = old;
     }
 
@@ -188,6 +202,11 @@ internal sealed class MainWindow : Form
         settings.Battery = Modes[Math.Max(0, battery.SelectedIndex)];
         settings.Saver = Modes[Math.Max(0, saver.SelectedIndex)];
         settings.LowEnabled = lowEnabled.Checked;
+        settings.EnergyEnabled = energyEnabled.Checked;
+        settings.EnergyDuration = Modes[Math.Max(0, energyDuration.SelectedIndex)];
+        energyDuration.Enabled = energyEnabled.Checked;
+        UpdateSaverSubscription();
+        UpdatePowerProfile();
         settings.LowThreshold = Thresholds[Math.Max(0, threshold.SelectedIndex)];
         threshold.Enabled = saver.Enabled = lowEnabled.Checked;
         settings.PauseDisplay = pauseDisplay.Checked;
@@ -212,7 +231,7 @@ internal sealed class MainWindow : Form
         int preferredW = Math.Min(maxW, Math.Max(ClientSize.Width, (int)Math.Ceiling(550 * DeviceDpi / 96.0)));
         ClientSize = new Size(preferredW, Math.Min(ClientSize.Height, maxH));
         hint.MaximumSize = new Size(Math.Max(100, preferredW - layout.Padding.Horizontal - 12), 0);
-        power.MaximumSize = hint.MaximumSize;
+        power.MaximumSize = profileLabel.MaximumSize = energyState.MaximumSize = hint.MaximumSize;
         layout.PerformLayout();
         int measured = Math.Max(layout.GetPreferredSize(new Size(preferredW, 0)).Height,
             layout.GetRowHeights().Sum() + layout.Padding.Vertical);
@@ -273,23 +292,73 @@ internal sealed class MainWindow : Form
 
     private bool IsPaused => locked || sleeping || (settings.PauseDisplay && displayKnown && displayOff);
 
-    private int EffectiveMode => Profile(SystemInformation.PowerStatus, out _, out _);
-    // Use WinForms' existing power-information API, not a new native declaration.
-    private int Profile(PowerStatus state, out bool low, out int percent)
+    private int EffectiveMode => ReadProfile(SystemInformation.PowerStatus).Duration;
+
+    private (int Duration, ProfileKind Kind, int Percent) ReadProfile(PowerStatus state)
     {
-        low = false; percent = -1;
         var line = state.PowerLineStatus;
-        if (line == PowerLineStatus.Online) return settings.Ac;
-        var charge = state.BatteryChargeStatus;
-        float fraction = state.BatteryLifePercent;
-        if (line == PowerLineStatus.Offline && charge != BatteryChargeStatus.Unknown &&
-            (charge & BatteryChargeStatus.NoSystemBattery) == 0 &&
-            fraction >= 0 && fraction <= 1)
+        int percent = -1;
+        if (line == PowerLineStatus.Offline)
         {
-            percent = (int)Math.Round(fraction * 100);
-            low = settings.LowEnabled && percent < settings.LowThreshold;
+            var charge = state.BatteryChargeStatus;
+            float fraction = state.BatteryLifePercent;
+            if (charge != BatteryChargeStatus.Unknown && (charge & BatteryChargeStatus.NoSystemBattery) == 0 &&
+                fraction >= 0 && fraction <= 1)
+                percent = (int)Math.Round(fraction * 100);
         }
-        return low ? settings.Saver : settings.Battery;
+        var kind = ProfileSelection.Select(line == PowerLineStatus.Online, line == PowerLineStatus.Offline,
+            percent, settings.LowEnabled, settings.LowThreshold, settings.EnergyEnabled, windowsSaver);
+        int mode = kind switch
+        {
+            ProfileKind.EnergySaver => settings.EnergyDuration,
+            ProfileKind.LowBattery => settings.Saver,
+            ProfileKind.Ac => settings.Ac,
+            _ => settings.Battery
+        };
+        return (mode, kind, percent);
+    }
+
+    private string DurationText(int value) => value == 0 ? T("Windows-Standard", "Windows default") :
+        value == -1 ? T("Dauerhaft an", "Always on") : value >= 300 ? $"{value / 60} min" : $"{value} s";
+
+    private int UpdatePowerProfile()
+    {
+        var state = SystemInformation.PowerStatus;
+        var line = state.PowerLineStatus;
+        power.Text = line == PowerLineStatus.Unknown ? T("Stromquelle: unbekannt (Akkuprofil)", "Power: unknown (battery profile)") :
+            line == PowerLineStatus.Online ? T("Stromquelle: Netzbetrieb", "Power: plugged in") : T("Stromquelle: Akku", "Power: battery");
+        var profile = ReadProfile(state);
+        if (profile.Percent >= 0) power.Text += $" · {profile.Percent} %";
+        var name = profile.Kind switch
+        {
+            ProfileKind.EnergySaver => T("Windows-Energiesparmodus", "Windows energy saver"),
+            ProfileKind.LowBattery => T("Niedriger Akkustand", "Low battery"),
+            ProfileKind.Ac => T("Netzbetrieb", "Plugged in"),
+            _ => T("Akkubetrieb", "On battery")
+        };
+        profileLabel.Text = (settings.Enabled ? T("Aktives Profil: ", "Active profile: ") :
+            T("Steuerung aus · Profil bei Aktivierung: ", "Control off · profile when enabled: ")) + name + " · " + DurationText(profile.Duration);
+        energyState.Text = T("Windows-Energiesparmodus: ", "Windows energy saver: ") +
+            (!settings.EnergyEnabled ? T("nicht berücksichtigt", "not used") :
+             windowsSaver == true ? T("aktiv", "active") :
+             windowsSaver == false ? T("inaktiv", "inactive") : T("Status unbekannt · Akkugrenze bleibt maßgeblich", "status unknown · battery threshold still applies"));
+        return profile.Duration;
+    }
+
+    private void UpdateSaverSubscription()
+    {
+        if (!IsHandleCreated) return;
+        if (settings.EnergyEnabled && saverNotification == IntPtr.Zero)
+        {
+            windowsSaver = null;
+            saverNotification = RegisterPowerSettingNotification(Handle, ref PowerSavingStatus, 0);
+        }
+        else if (!settings.EnergyEnabled && saverNotification != IntPtr.Zero)
+        {
+            UnregisterPowerSettingNotification(saverNotification);
+            saverNotification = IntPtr.Zero;
+            windowsSaver = null;
+        }
     }
 
     private void UpdateIcon()
@@ -328,19 +397,12 @@ internal sealed class MainWindow : Form
 
     private async Task TickAsync()
     {
-        var state = SystemInformation.PowerStatus;
-        var line = state.PowerLineStatus;
-        bool onAc = line == PowerLineStatus.Online;
-        power.Text = line == PowerLineStatus.Unknown ? T("Stromquelle: unbekannt (Akkuprofil)", "Power: unknown (battery profile)") :
-            onAc ? T("Stromquelle: Netzbetrieb", "Power: plugged in") : T("Stromquelle: Akku", "Power: battery");
-        int mode = Profile(state, out bool low, out int percent);
-        if (percent >= 0) power.Text += $" · {percent} %";
-        if (low) power.Text += T(" · Niedrigakku-Profil", " · Low battery profile");
+        int mode = UpdatePowerProfile();
         long now = Environment.TickCount64;
         if (testUntil > 0 && (now >= testUntil || IsPaused || (displayKnown && displayOff))) StopTest();
         UpdateIcon();
         if (mode != previousMode) { previousMode = mode; finalPulse = false; previousIdle = -1; if (testUntil == 0) nextPulse = 0; }
-        if (busy || quitting || IsPaused) return;
+        if (busy || quitting || IsPaused || now < startupReadyAt) return;
         if (testUntil > 0)
         {
             if (now >= nextPulse && !await DeviceCommand(true)) { testUntil = 0; UpdateTestText(); UpdateIcon(); }
@@ -396,10 +458,12 @@ internal sealed class MainWindow : Form
         base.OnHandleCreated(e);
         powerNotification = RegisterPowerSettingNotification(Handle, ref ConsoleDisplayState, 0);
         WTSRegisterSessionNotification(Handle, 0);
+        UpdateSaverSubscription();
         UpdateKeyboardTracking();
     }
     protected override void OnHandleDestroyed(EventArgs e)
     {
+        if (saverNotification != IntPtr.Zero) { UnregisterPowerSettingNotification(saverNotification); saverNotification = IntPtr.Zero; windowsSaver = null; }
         if (powerNotification != IntPtr.Zero) { UnregisterPowerSettingNotification(powerNotification); powerNotification = IntPtr.Zero; }
         if (keyboardTracking)
         {
@@ -428,6 +492,13 @@ internal sealed class MainWindow : Form
             int code = m.WParam.ToInt32();
             if (code == 4) sleeping = true;
             if (code is 7 or 18) { sleeping = false; nextPulse = 0; }
+            if (code == 0x8013 && m.LParam != IntPtr.Zero && settings.EnergyEnabled &&
+                Marshal.PtrToStructure<Guid>(m.LParam) == PowerSavingStatus && Marshal.ReadInt32(m.LParam, 16) == 4)
+            {
+                int value = Marshal.ReadInt32(m.LParam, 20);
+                windowsSaver = value == 0 ? false : value == 1 ? true : null;
+                // The next UI timer tick applies the profile; no hardware call from WndProc.
+            }
             if (code == 0x8013 && m.LParam != IntPtr.Zero && Marshal.PtrToStructure<Guid>(m.LParam) == ConsoleDisplayState && Marshal.ReadInt32(m.LParam, 16) >= 4)
             {
                 displayOff = Marshal.ReadInt32(m.LParam, 20) == 0;
