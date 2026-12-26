@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.3 (private test build)
+
+- Use modern GUID_ENERGY_SAVER_STATUS on Windows 11 24H2 and later; older systems retain GUID_POWER_SAVING_STATUS.
+- Decode all three modern values; an unknown event does not pretend the saver is disabled.
+- Preserve the validated 1.0.2 startup, settings, HID logic and profile priorities. Add developer metadata (Tim-Gurke); executable still unsigned.
+- Expand automated profile/status checks and document the confirmed 1.0.2 autostart. Physical energy-saver test on 1.0.3 remains pending.
+
 ## 1.0.2 (private test build)
 
 - Restores saved control state and all profiles on restart; optional per-user autostart, with a five-second startup delay.

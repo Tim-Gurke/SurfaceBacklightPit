@@ -10,7 +10,7 @@ Kostenloses, quelloffenes Windows-Tool für das Type Cover am Surface Pro. Ein b
 
 [Testversion herunterladen](https://github.com/Tim-Gurke/SurfaceBacklightPit/actions) · [Einrichtung](#einrichtung-portabel-ohne-installation) · [FAQ](#faq)
 
-> Version 1.0.2: privater Test-Build, keine öffentliche Freigabe. Version 1.0.0-rc.1 wurde nach einem Windows-Absturz zurückgezogen; die Ursache ist noch nicht bestätigt.
+> Version 1.0.3: privater Test-Build, keine öffentliche Freigabe. Version 1.0.0-rc.1 wurde nach einem Windows-Absturz zurückgezogen; die Ursache ist noch nicht bestätigt.
 
 ## Funktionen
 
@@ -23,13 +23,13 @@ Kostenloses, quelloffenes Windows-Tool für das Type Cover am Surface Pro. Ein b
 
 Das Symbol ist weiß und zeigt bei aktiver Steuerung oder Lichttest gelbe Strahlen. Es misst nicht den tatsächlichen LED-Zustand.
 
-**Kompatibilität:** HID-Befehl und Anwendung am Surface Pro 5 (2017) mit Type Cover USB VID:PID 045E:09C0 praktisch bestätigt. 1.0.1 wurde auf dem Surface des Entwicklers praktisch bestätigt; 1.0.2 und weitere Modelle müssen noch praktisch getestet werden. Unbekannte Geräte werden abgewiesen. Windows x64; Windows 10 bislang nicht getestet.
+**Kompatibilität:** HID-Befehl und Anwendung am Surface Pro 5 (2017) mit Type Cover USB VID:PID 045E:09C0 praktisch bestätigt. Die HID-Steuerung, der Autostart und die Wiederherstellung der Einstellungen von 1.0.2 wurden am Surface des Entwicklers bestätigt; die Energiespar-Erkennung war noch fehlerhaft. Die neue Erkennung in 1.0.3 und weitere Modelle müssen noch praktisch getestet werden. Unbekannte Geräte werden abgewiesen. Windows x64; Windows 10 bislang nicht getestet.
 
 ## Einrichtung (portabel, ohne Installation)
 
 1. Die Windows-x64-ZIP aus dem [letzten erfolgreichen Actions-Build](https://github.com/Tim-Gurke/SurfaceBacklightPit/actions) herunterladen. Eine stabile Version ist noch nicht veröffentlicht.
 2. Die ZIP vollständig in einen festen Ordner entpacken, etwa `C:\Tools\SurfaceBacklightPit`.
-3. Die SHA-256-Prüfsumme mit `SHA256SUMS.txt` aus dem offiziellen Build abgleichen: in PowerShell `Get-FileHash .\SurfaceBacklightPit-1.0.2.exe -Algorithm SHA256` ausführen. Die Datei mit dem Virenschutz prüfen. Eine übereinstimmende Prüfsumme bestätigt die Integrität, nicht die Unbedenklichkeit.
+3. Die SHA-256-Prüfsumme mit `SHA256SUMS.txt` aus dem offiziellen Build abgleichen: in PowerShell `Get-FileHash .\SurfaceBacklightPit-1.0.3.exe -Algorithm SHA256` ausführen. Die Datei mit dem Virenschutz prüfen. Eine übereinstimmende Prüfsumme bestätigt die Integrität, nicht die Unbedenklichkeit.
 4. EXE normal starten. Microsoft Defender SmartScreen kann bei einer unbekannten Anwendung folgende Warnung anzeigen. Nur fortfahren, wenn Quelle und Datei überprüft sind, du ihnen vertraust und der Virenschutz keine Bedrohung meldet. Schadsoftwaremeldungen oder Administratorrichtlinien nicht umgehen.
 
 <img src="docs/images/smartscreen-1.webp" width="480" alt="SmartScreen: Weitere Informationen" />
@@ -45,12 +45,12 @@ Bei einem geprüften, vertrauenswürdigen Download bietet der Dialog gegebenenfa
 
 <img src="docs/images/tray.webp" width="290" alt="SurfaceBacklightPit-Tastatursymbol mit gelben Strahlen im Windows-11-Infobereich" />
 
-Den Pfeil nach oben im Infobereich anklicken und das Tastatursymbol per Maus zu den sichtbaren Symbolen neben der Uhr ziehen. Alternativ: Einstellungen → Personalisierung → Taskleiste → Andere Taskleistensymbole (bzw. Symbole in der Taskleistenecke, je nach Windows-Version) und SurfaceBacklightPit einschalten. Das Programm muss dafür laufen. Das Bild zeigt das unveränderte Symbol aus 1.0.1; ein aktuelles Programmfenster-Bild folgt nach dem Praxistest der 1.0.2.
+Den Pfeil nach oben im Infobereich anklicken und das Tastatursymbol per Maus zu den sichtbaren Symbolen neben der Uhr ziehen. Alternativ: Einstellungen → Personalisierung → Taskleiste → Andere Taskleistensymbole (bzw. Symbole in der Taskleistenecke, je nach Windows-Version) und SurfaceBacklightPit einschalten. Das Programm muss dafür laufen. Das Bild zeigt das unveränderte Symbol; ein aktuelles Programmfenster-Bild folgt nach dem Praxistest der 1.0.3.
 
 ## FAQ
 
 **Muss SurfaceBacklightPit installiert werden?**  
-Nein. Die Windows-x64-ZIP aus dem [letzten erfolgreichen GitHub-Actions-Build](https://github.com/Tim-Gurke/SurfaceBacklightPit/actions) vollständig in einen festen Ordner entpacken, beispielsweise `C:\Tools\SurfaceBacklightPit\`. Danach `SurfaceBacklightPit-1.0.2.exe` starten. Ein Installer oder eine separate .NET-Installation sind nicht erforderlich; die Laufzeitumgebung ist enthalten. Die EXE vor dem Start mit einem Virenscanner prüfen.
+Nein. Die Windows-x64-ZIP aus dem [letzten erfolgreichen GitHub-Actions-Build](https://github.com/Tim-Gurke/SurfaceBacklightPit/actions) vollständig in einen festen Ordner entpacken, beispielsweise `C:\Tools\SurfaceBacklightPit\`. Danach `SurfaceBacklightPit-1.0.3.exe` starten. Ein Installer oder eine separate .NET-Installation sind nicht erforderlich; die Laufzeitumgebung ist enthalten. Die EXE vor dem Start mit einem Virenscanner prüfen.
 
 **Benötige ich Administratorrechte?**  
 Zunächst normal starten. Bei verweigertem HID-Zugriff (Win32-Fehler 5) das Programm über das Infobereich-Menü beenden und testweise als Administrator starten. Der Autostart erhöht die Rechte nicht automatisch. Der Zugriff ohne Administratorrechte ist noch nicht auf allen Systemen bestätigt.
@@ -61,6 +61,10 @@ Bei dunkler Tastatur zunächst Lichttest starten anklicken. Mit derselben Schalt
 **Startet das Programm automatisch mit Windows?**  
 Nur wenn Mit Windows starten aktiviert wird. Die gespeicherte Lichtsteuerung und alle Profile werden wiederhergestellt. Beim Anmelden startet die App im Infobereich und wartet fünf Sekunden vor automatischen Lichtbefehlen. Das Programm legt eine Verknüpfung im persönlichen Windows-Autostartordner an, ohne einen Dienst oder Registry-Autostart-Eintrag zu erstellen. Die EXE sollte deshalb an ihrem festen Speicherort bleiben. Vor einem Umzug oder Update mit neuer EXE-Datei den Autostart in der alten Version deaktivieren und anschließend in der neuen Version wieder einschalten.
 
+Der Autostart-Eintrag erscheint auch im Task-Manager → Autostart von Apps. Das Bild dokumentiert den in 1.0.2 bestätigten Autostart; die EXE der 1.0.3 ergänzt den Entwicklernamen Tim-Gurke in den Dateieigenschaften.
+
+<img src="docs/images/autostart.webp" width="640" alt="SurfaceBacklightPit im Windows-11-Task-Manager unter Autostart von Apps aktiviert" />
+
 **Wo werden meine Einstellungen gespeichert?**  
 Lokal unter `%LOCALAPPDATA%\SurfaceBacklightPit\settings.json`. Im Programm sind weder Cloudkonto noch Telemetrie oder Internetverbindungen implementiert. Es wird nur die Dauer der Inaktivität abgefragt. Im optionalen Tastaturmodus werden ausschließlich Raw-Input-Header ausgewertet, um den letzten Tastaturzeitpunkt zu bestimmen. Keine Tastencodes oder Texte werden ausgelesen.
 
@@ -68,7 +72,7 @@ Lokal unter `%LOCALAPPDATA%\SurfaceBacklightPit\settings.json`. Im Programm sind
 Für Updates den Autostart in der alten Version deaktivieren, die Anwendung vollständig beenden und die neue versionierte EXE im festen Programmordner ablegen. Autostart in der neuen Version gegebenenfalls wieder einschalten. Die Einstellungen bleiben bei künftigen Versionen unter dem neuen Namen erhalten. Alte SurfaceLightPit-Einstellungen werden nicht übernommen; eine alte Autostart-Verknüpfung gegebenenfalls manuell entfernen. Zur Deinstallation Autostart deaktivieren, über den Infobereich beenden und den Programmordner löschen. Optional auch `%LOCALAPPDATA%\SurfaceBacklightPit\` löschen. Falls Autostart versehentlich aktiv geblieben ist: `shell:startup` über Windows+R öffnen und die SurfaceBacklightPit-Verknüpfung entfernen.
 
 **Ist das Programm sicher und unabhängig geprüft?**  
-Der Quellcode enthält keine Firmware-Updates, eigenen Treiber, Tastaturaufzeichnung oder beabsichtigten Netzwerkverbindungen. Die EXE ist noch nicht signiert und eine unabhängige Sicherheitsprüfung steht aus. Eine Virenprüfung wird empfohlen. Meldungen des Virenschutzes nicht einfach übergehen, sondern zunächst untersuchen.
+Der Quellcode enthält keine Firmware-Updates, eigenen Treiber, Tastaturaufzeichnung oder beabsichtigten Netzwerkverbindungen. Die EXE enthält Entwicklermetadaten (Tim-Gurke), ist noch nicht digital signiert; eine unabhängige Sicherheitsprüfung steht aus. Die Dateimetadaten ersetzen keine verifizierte Herausgebersignatur. SmartScreen kann weiterhin „Unbekannter Herausgeber“ anzeigen. Eine Virenprüfung wird empfohlen. Meldungen des Virenschutzes nicht einfach übergehen, sondern zunächst untersuchen.
 
 **Wird die eigentliche Abschaltzeit der Tastatur geändert?**  
 Nein. Der bestätigte HID-Befehl hält die Beleuchtung aktiv; der interne Timer bleibt unverändert. Die Zeitwerte sind ungefähr. Dauerbeleuchtung kann den Akku zusätzlich belasten. Die vorhandenen Helligkeitstasten bleiben nutzbar.
@@ -78,7 +82,7 @@ Wenn Maus und Touch aktiviert sind, ja – auch eine Bluetooth-Maus. Ohne Haken 
 
 ## Technische Details
 
-Das getestete Type Cover stellt eine HID-Collection mit Usage Page FF05, Usage 0050 und Feature Report 24 (Usage 0086, Nutzdaten FF 00 FF 01) bereit. Die Anwendung prüft Geräte-ID und Report-Descriptor und sendet ausschließlich den bekannten Befehl über die Windows-HID-API. Sie erneuert die Beleuchtung bei Bedarf alle 15 Sekunden; die Dauer berücksichtigt die beobachtete hardwareseitige Nachleuchtzeit von etwa 20 Sekunden. Einstellungen werden lokal gespeichert, optionaler Autostart erfolgt über eine persönliche Verknüpfung. Es werden keine Tasteninhalte erfasst. Der optionale Windows-Energiesparmodus nutzt die dokumentierte Benachrichtigung GUID_POWER_SAVING_STATUS; er ändert keine Windows-Energieeinstellungen und verwendet keine neue direkte native Statusabfrage. [Microsoft-Energiebenachrichtigungen](https://learn.microsoft.com/de-de/windows/win32/power/power-setting-guids).
+Das getestete Type Cover stellt eine HID-Collection mit Usage Page FF05, Usage 0050 und Feature Report 24 (Usage 0086, Nutzdaten FF 00 FF 01) bereit. Die Anwendung prüft Geräte-ID und Report-Descriptor und sendet ausschließlich den bekannten Befehl über die Windows-HID-API. Sie erneuert die Beleuchtung bei Bedarf alle 15 Sekunden; die Dauer berücksichtigt die beobachtete hardwareseitige Nachleuchtzeit von etwa 20 Sekunden. Einstellungen werden lokal gespeichert, optionaler Autostart erfolgt über eine persönliche Verknüpfung. Es werden keine Tasteninhalte erfasst. Der optionale Windows-Energiesparmodus nutzt ab Windows 11 24H2 (Build 26100) GUID_ENERGY_SAVER_STATUS und bei älteren Windows-Versionen GUID_POWER_SAVING_STATUS. Die neue Benachrichtigung unterscheidet deaktiviert, Standard- und hohe Energieeinsparung. Bei unbekanntem Status greifen die bisherigen Profile. Er ändert keine Windows-Energieeinstellungen und verwendet keine neue direkte native Statusabfrage. [Microsoft-Energiebenachrichtigungen](https://learn.microsoft.com/de-de/windows/win32/power/power-setting-guids).
 
 Der Befehl ist auch im [Linux-Surface-Projekt](https://github.com/linux-surface/kernel/pull/69/files) dokumentiert. Die Windows-Implementierung ist eigenständig. [Microsoft HID-API](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/hidsdi/nf-hidsdi-hidd_setfeature).
 
@@ -90,7 +94,7 @@ Der Befehl ist auch im [Linux-Surface-Projekt](https://github.com/linux-surface/
 dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish
 ```
 
-GitHub Actions erstellt die portable x64-EXE und prüft die Profilprioritäten. Die Testversion 1.0.2 wird auf dem Branch test/1.0.2 gebaut.
+GitHub Actions erstellt die portable x64-EXE und prüft die Profilprioritäten. Die Testversion 1.0.3 wird auf dem Branch test/1.0.3 gebaut.
 
 ## Kompatibilität verbessern
 

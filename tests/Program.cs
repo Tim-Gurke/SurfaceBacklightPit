@@ -16,4 +16,19 @@ Check(ProfileKind.LowBattery, false, true, 45, saver: null);
 Check(ProfileKind.Battery, false, true, -1, saver: null);
 Check(ProfileKind.Battery, false, true, 25, low: false);
 Check(ProfileKind.Battery, false, false, 25);
-Console.WriteLine("11 profile checks passed.");
+static void CheckSaver(int value, bool modern, bool? expected)
+{
+    var actual = ProfileSelection.DecodeSaverStatus(value, modern);
+    if (actual != expected) throw new Exception($"Saver value {value}, modern={modern}: expected {expected}, got {actual}");
+}
+CheckSaver(0, false, false);
+CheckSaver(1, false, true);
+CheckSaver(2, false, null);
+CheckSaver(0, true, false);
+CheckSaver(1, true, true);
+CheckSaver(2, true, true);
+CheckSaver(3, true, null);
+CheckSaver(-1, false, null);
+Check(ProfileKind.EnergySaver, false, true, 47, low: false, saver: ProfileSelection.DecodeSaverStatus(2, true));
+Check(ProfileKind.Battery, false, true, 47, low: false, saver: ProfileSelection.DecodeSaverStatus(0, true));
+Console.WriteLine("21 profile and energy-saver checks passed.");

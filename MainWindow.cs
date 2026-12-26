@@ -27,14 +27,19 @@ internal sealed class MainWindow : Form
     private IntPtr powerNotification, saverNotification;
     private bool? windowsSaver;
     private long startupReadyAt;
-    private static Guid PowerSavingStatus = new("e00958c0-c213-4ace-ac77-fecced2eeea5");
+    // Windows 11 24H2 (build 26100) replaced the legacy battery-saver event.
+    // winnt.h: ENERGY_SAVER_STATUS has OFF=0, STANDARD=1, HIGH_SAVINGS=2.
+    private static readonly bool ModernSaver = OperatingSystem.IsWindowsVersionAtLeast(10, 0, 26100);
+    private static Guid PowerSavingStatus = ModernSaver
+        ? new("550e8400-e29b-41d4-a716-446655440000")
+        : new("e00958c0-c213-4ace-ac77-fecced2eeea5");
     private static Guid ConsoleDisplayState = new("6fe69556-704a-47a0-8f24-c28d936fda47");
     private string T(string de, string en) => Localization.T(settings.Language, de, en);
 
     internal MainWindow(bool startHidden)
     {
         this.startHidden = startHidden;
-        Text = "SurfaceBacklightPit 1.0.2";
+        Text = "SurfaceBacklightPit 1.0.3";
         Icon = inactiveIcon;
         Font = new Font("Segoe UI", 10);
         AutoScaleMode = AutoScaleMode.Dpi;
@@ -496,7 +501,7 @@ internal sealed class MainWindow : Form
                 Marshal.PtrToStructure<Guid>(m.LParam) == PowerSavingStatus && Marshal.ReadInt32(m.LParam, 16) == 4)
             {
                 int value = Marshal.ReadInt32(m.LParam, 20);
-                windowsSaver = value == 0 ? false : value == 1 ? true : null;
+                windowsSaver = ProfileSelection.DecodeSaverStatus(value, ModernSaver);
                 // The next UI timer tick applies the profile; no hardware call from WndProc.
             }
             if (code == 0x8013 && m.LParam != IntPtr.Zero && Marshal.PtrToStructure<Guid>(m.LParam) == ConsoleDisplayState && Marshal.ReadInt32(m.LParam, 16) >= 4)

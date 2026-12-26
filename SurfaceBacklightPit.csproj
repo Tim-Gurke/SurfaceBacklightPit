@@ -6,7 +6,11 @@
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <Version>1.0.2</Version>
+    <Version>1.0.3</Version>
+    <Company>Tim-Gurke</Company>
+    <Authors>Tim-Gurke</Authors>
+    <Copyright>© 2026 Tim-Gurke</Copyright>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <ApplicationIcon>SurfaceBacklightPit.ico</ApplicationIcon>
     <AssemblyName>SurfaceBacklightPit</AssemblyName>
     <Product>SurfaceBacklightPit</Product>
