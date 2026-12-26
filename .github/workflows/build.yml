@@ -1,4 +1,4 @@
-name: Build SurfaceLightPit
+name: Build SurfaceBacklightPit
 on:
   push:
     branches: [main]
@@ -15,17 +15,17 @@ jobs:
         with:
           dotnet-version: '10.0.x'
       - name: Publish Windows x64
-        run: dotnet publish SurfaceLightPit.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=None -o publish
+        run: dotnet publish SurfaceBacklightPit.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=None -o publish
       - name: Validate EXE
         shell: pwsh
         run: |
-          if (!(Test-Path publish/SurfaceLightPit.exe)) { throw "EXE missing" }
-          $hash = (Get-FileHash publish/SurfaceLightPit.exe -Algorithm SHA256).Hash.ToLowerInvariant()
-          "$hash  SurfaceLightPit.exe" | Set-Content publish/SHA256SUMS.txt -Encoding ascii
+          if (!(Test-Path publish/SurfaceBacklightPit.exe)) { throw "EXE missing" }
+          $hash = (Get-FileHash publish/SurfaceBacklightPit.exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  SurfaceBacklightPit.exe" | Set-Content publish/SHA256SUMS.txt -Encoding ascii
           Write-Host $hash
           Copy-Item LICENSE publish/
       - uses: actions/upload-artifact@v4
         with:
-          name: SurfaceLightPit-1.0.0-rc.1-win-x64
+          name: SurfaceBacklightPit-1.0.1-win-x64-test
           path: publish/
           if-no-files-found: error

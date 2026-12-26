@@ -1,7 +1,7 @@
 using System.Runtime.InteropServices;
 using Microsoft.Win32.SafeHandles;
 
-namespace SurfaceLightPit;
+namespace SurfaceBacklightPit;
 
 internal static class SurfaceHid
 {

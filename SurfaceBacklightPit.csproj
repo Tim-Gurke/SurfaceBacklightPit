@@ -6,14 +6,14 @@
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <Version>1.0.0-rc.1</Version>
-    <ApplicationIcon>SurfaceLightPit.ico</ApplicationIcon>
-    <AssemblyName>SurfaceLightPit</AssemblyName>
-    <Product>SurfaceLightPit</Product>
+    <Version>1.0.1</Version>
+    <ApplicationIcon>SurfaceBacklightPit.ico</ApplicationIcon>
+    <AssemblyName>SurfaceBacklightPit</AssemblyName>
+    <Product>SurfaceBacklightPit</Product>
     <Description>Surface Type Cover keyboard backlight timeout utility</Description>
   </PropertyGroup>
   <ItemGroup>
-    <EmbeddedResource Include="SurfaceLightPit.ico" LogicalName="SurfaceLightPit.ico" />
-    <EmbeddedResource Include="SurfaceLightPitActive.ico" LogicalName="SurfaceLightPitActive.ico" />
+    <EmbeddedResource Include="SurfaceBacklightPit.ico" LogicalName="SurfaceBacklightPit.ico" />
+    <EmbeddedResource Include="SurfaceBacklightPitActive.ico" LogicalName="SurfaceBacklightPitActive.ico" />
   </ItemGroup>
 </Project>

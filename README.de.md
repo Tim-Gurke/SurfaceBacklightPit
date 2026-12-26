@@ -1,6 +1,6 @@
-<img src="docs/images/icon.png" width="72" alt="SurfaceLightPit keyboard icon" align="right" />
+<img src="docs/images/icon.png" width="72" alt="SurfaceBacklightPit keyboard icon" align="right" />
 
-# SurfaceLightPit
+# SurfaceBacklightPit
 
 [English – full English documentation](README.md) · **Deutsch**
 
@@ -8,66 +8,58 @@
 
 Kostenloses, quelloffenes Windows-Tool für das Type Cover am Surface Pro. Ein bestätigter HID-Befehl verlängert die Beleuchtung, ohne den internen Timer zu verändern.
 
-[Testversion herunterladen](https://github.com/Tim-Gurke/SurfaceLightPit/actions) · [Einrichtung](#einrichtung-portabel-ohne-installation) · [FAQ](#faq)
+[Testversion herunterladen](https://github.com/Tim-Gurke/SurfaceBacklightPit/actions) · [Einrichtung](#einrichtung-portabel-ohne-installation) · [FAQ](#faq)
 
-> Version 1.0.0-rc.1: Veröffentlichungskandidat, abschließender Hardware- und Sicherheitstest ausstehend.
+> Version 1.0.1: privater Diagnose-Build, keine öffentliche Freigabe. Version 1.0.0-rc.1 wurde nach einem Windows-Absturz zurückgezogen; die Ursache ist noch nicht bestätigt.
 
 ## Funktionen
 
-- Netzbetrieb, Akkubetrieb und Windows-Energiesparmodus getrennt einstellbar. Energiesparmodus hat Vorrang und nutzt voreingestellt den Windows-Standard.
+- Netzbetrieb (voreingestellt 60 s), Akkubetrieb (30 s) und optionales Profil bei niedrigem Akku (unter 30 %, Windows-Standard). Akkugrenze in 5-Prozent-Schritten wählbar; Netzbetrieb hat Vorrang. Keine Erkennung des Windows-Energiesparmodus in dieser Testversion.
 - Windows-Standard, ca. 30 bis 120 Sekunden in 10-Sekunden-Schritten, 5/10 Minuten oder Dauerbeleuchtung.
 - Wahlweise Maus und Touch als Auslöser, stoppbarer Lichttest (60 Sekunden), optionaler Autostart und Infobereich.
 - Automatische Pause bei Sperre und Standby, optional bei ausgeschaltetem Display.
 - Oberfläche: Deutsch, English, Français, Español, हिन्दी.
 - Keine Installation, Telemetrie, eigenen Treiber, Firmware-Änderungen oder simulierten Tastendrücke.
 
-<img src="docs/images/app-de.webp" width="500" alt="SurfaceLightPit 0.1.2 – deutsches Einstellungsfenster" />
-
-*Screenshot der getesteten Version 0.1.2; in 1.0 kommen das Energiesparprofil und weitere Sprachen hinzu.*
-
-<img src="docs/images/tray.webp" width="250" alt="SurfaceLightPit-Tastatursymbol im Windows-Infobereich" />
-
 Das Symbol ist weiß und zeigt bei aktiver Steuerung oder Lichttest gelbe Strahlen. Es misst nicht den tatsächlichen LED-Zustand.
 
-**Kompatibilität:** HID-Befehl und Anwendung am Surface Pro 5 (2017) mit Type Cover USB VID:PID 045E:09C0 praktisch bestätigt. Der 1.0-Veröffentlichungskandidat und andere Modelle müssen noch praktisch getestet werden. Unbekannte Geräte werden abgewiesen. Windows x64; Windows 10 bislang nicht getestet.
+**Kompatibilität:** HID-Befehl und Anwendung am Surface Pro 5 (2017) mit Type Cover USB VID:PID 045E:09C0 praktisch bestätigt. Der Diagnose-Build 1.0.1 und andere Modelle müssen noch praktisch getestet werden. Unbekannte Geräte werden abgewiesen. Windows x64; Windows 10 bislang nicht getestet.
 
 ## Einrichtung (portabel, ohne Installation)
 
-1. Die Windows-x64-ZIP aus dem [letzten erfolgreichen Actions-Build](https://github.com/Tim-Gurke/SurfaceLightPit/actions) herunterladen. Eine stabile Version ist noch nicht veröffentlicht.
-2. Die ZIP vollständig in einen festen Ordner entpacken, etwa `C:\Tools\SurfaceLightPit`.
-3. Die SHA-256-Prüfsumme mit `SHA256SUMS.txt` aus dem offiziellen Build abgleichen: in PowerShell `Get-FileHash .\SurfaceLightPit.exe -Algorithm SHA256` ausführen. Die Datei mit dem Virenschutz prüfen. Eine übereinstimmende Prüfsumme bestätigt die Integrität, nicht die Unbedenklichkeit.
+1. Die Windows-x64-ZIP aus dem [letzten erfolgreichen Actions-Build](https://github.com/Tim-Gurke/SurfaceBacklightPit/actions) herunterladen. Eine stabile Version ist noch nicht veröffentlicht.
+2. Die ZIP vollständig in einen festen Ordner entpacken, etwa `C:\Tools\SurfaceBacklightPit`.
+3. Die SHA-256-Prüfsumme mit `SHA256SUMS.txt` aus dem offiziellen Build abgleichen: in PowerShell `Get-FileHash .\SurfaceBacklightPit.exe -Algorithm SHA256` ausführen. Die Datei mit dem Virenschutz prüfen. Eine übereinstimmende Prüfsumme bestätigt die Integrität, nicht die Unbedenklichkeit.
 4. EXE normal starten. Microsoft Defender SmartScreen kann bei einer unbekannten Anwendung folgende Warnung anzeigen. Nur fortfahren, wenn Quelle und Datei überprüft sind, du ihnen vertraust und der Virenschutz keine Bedrohung meldet. Schadsoftwaremeldungen oder Administratorrichtlinien nicht umgehen.
 
 <img src="docs/images/smartscreen-1.webp" width="480" alt="SmartScreen: Weitere Informationen" />
 
 Über **Weitere Informationen** werden Dateiname und Herausgeber angezeigt.
 
-<img src="docs/images/smartscreen-2.webp" width="480" alt="SmartScreen: Herausgeber und Trotzdem ausführen" />
-
 Bei einem geprüften, vertrauenswürdigen Download bietet der Dialog gegebenenfalls **Trotzdem ausführen** an. Das startet das portable Programm, es installiert nichts. Falls die Meldung keine normale Fortsetzung zulässt, abbrechen und den Schutz nicht deaktivieren. [Microsoft erklärt SmartScreen hier](https://learn.microsoft.com/de-de/windows/apps/package-and-deploy/smartscreen-reputation).
 
-5. Bei dunkler Tastatur den Lichttest starten, Funktion prüfen und Test beenden oder 60 Sekunden abwarten.
-6. Beleuchtungssteuerung aktivieren, drei Energieprofile wählen und bei Bedarf den Autostart einschalten. Der Energiesparmodus hat Vorrang, auch bei Netzbetrieb, sofern Windows ihn als aktiv meldet. Mit Windows-Standard bleibt der Workaround dort aus.
+5. Zunächst Oberfläche und Sprachen testen. Die Diagnoseversion startet mit deaktivierter Steuerung und ohne automatische HID-Gerätesuche. Lichttest erst nach Freigabe des Hardwaretests starten.
+6. Nach erfolgreichem Oberflächentest und Freigabe des Hardwaretests zunächst Gerät suchen. Danach Lichttest oder Steuerung aktivieren. Autostart während der Diagnose ausgeschaltet lassen. Das Niedrigakku-Profil gilt nur im Akkubetrieb. Windows-Standard sendet keine Verlängerungsbefehle.
 
 ## FAQ
 
-**Muss SurfaceLightPit installiert werden?**  
-Nein. Die Windows-x64-ZIP aus dem [letzten erfolgreichen GitHub-Actions-Build](https://github.com/Tim-Gurke/SurfaceLightPit/actions) vollständig in einen festen Ordner entpacken, beispielsweise `C:\Tools\SurfaceLightPit\`. Danach `SurfaceLightPit.exe` starten. Ein Installer oder eine separate .NET-Installation sind nicht erforderlich; die Laufzeitumgebung ist enthalten. Die EXE vor dem Start mit einem Virenscanner prüfen.
+**Muss SurfaceBacklightPit installiert werden?**  
+Nein. Die Windows-x64-ZIP aus dem [letzten erfolgreichen GitHub-Actions-Build](https://github.com/Tim-Gurke/SurfaceBacklightPit/actions) vollständig in einen festen Ordner entpacken, beispielsweise `C:\Tools\SurfaceBacklightPit\`. Danach `SurfaceBacklightPit.exe` starten. Ein Installer oder eine separate .NET-Installation sind nicht erforderlich; die Laufzeitumgebung ist enthalten. Die EXE vor dem Start mit einem Virenscanner prüfen.
 
 **Benötige ich Administratorrechte?**  
 Zunächst normal starten. Bei verweigertem HID-Zugriff (Win32-Fehler 5) das Programm über das Infobereich-Menü beenden und testweise als Administrator starten. Der Autostart erhöht die Rechte nicht automatisch. Der Zugriff ohne Administratorrechte ist noch nicht auf allen Systemen bestätigt.
 
 **Wie aktiviere und beende ich die Beleuchtungssteuerung?**  
-Bei dunkler Tastatur zunächst Lichttest starten anklicken. Mit derselben Schaltfläche beenden oder nach 60 Sekunden automatisch beenden lassen. Danach die Beleuchtungssteuerung aktivieren und Netz-, Akku- und Energiesparprofil einstellen. Das X schließt nur das Fenster; das Programm bleibt im Infobereich aktiv. Über Pausieren werden keine weiteren Befehle gesendet, über Beenden wird das Programm vollständig geschlossen. Danach greift die normale Abschaltzeit des Type Covers wieder.
+Bei dunkler Tastatur zunächst Lichttest starten anklicken. Mit derselben Schaltfläche beenden oder nach 60 Sekunden automatisch beenden lassen. Danach die Beleuchtungssteuerung aktivieren und Netz-, Akku- und Niedrigakku-Profil einstellen. Das X schließt nur das Fenster; das Programm bleibt im Infobereich aktiv. Über Pausieren werden keine weiteren Befehle gesendet, über Beenden wird das Programm vollständig geschlossen. Danach greift die normale Abschaltzeit des Type Covers wieder.
 
 **Startet das Programm automatisch mit Windows?**  
-Nur wenn Mit Windows starten aktiviert wird. Das Programm legt eine Verknüpfung im persönlichen Windows-Autostartordner an, ohne einen Dienst oder Registry-Autostart-Eintrag zu erstellen. Die EXE sollte deshalb an ihrem festen Speicherort bleiben. Nach einem Umzug Autostart am neuen Speicherort aus- und wieder einschalten.
+Nur wenn Mit Windows starten aktiviert wird. Diese Diagnoseversion startet dennoch immer mit deaktivierter Lichtsteuerung. Das Programm legt eine Verknüpfung im persönlichen Windows-Autostartordner an, ohne einen Dienst oder Registry-Autostart-Eintrag zu erstellen. Die EXE sollte deshalb an ihrem festen Speicherort bleiben. Nach einem Umzug Autostart am neuen Speicherort aus- und wieder einschalten.
 
 **Wo werden meine Einstellungen gespeichert?**  
-Lokal unter `%LOCALAPPDATA%\SurfaceLightPit\settings.json`. Im Programm sind weder Cloudkonto noch Telemetrie oder Internetverbindungen implementiert. Es wird nur die Dauer der Inaktivität abgefragt. Im optionalen Tastaturmodus werden ausschließlich Raw-Input-Header ausgewertet, um den letzten Tastaturzeitpunkt zu bestimmen. Keine Tastencodes oder Texte werden ausgelesen.
+Lokal unter `%LOCALAPPDATA%\SurfaceBacklightPit\settings.json`. Im Programm sind weder Cloudkonto noch Telemetrie oder Internetverbindungen implementiert. Es wird nur die Dauer der Inaktivität abgefragt. Im optionalen Tastaturmodus werden ausschließlich Raw-Input-Header ausgewertet, um den letzten Tastaturzeitpunkt zu bestimmen. Keine Tastencodes oder Texte werden ausgelesen.
 
-**Wie aktualisiere oder deinstalliere ich SurfaceLightPit?**  
-Für Updates die laufende Anwendung vollständig beenden und die alte EXE am selben Ort durch die neue ersetzen. Die Einstellungen bleiben erhalten. Zur Deinstallation Autostart deaktivieren, über den Infobereich beenden und den Programmordner löschen. Optional auch `%LOCALAPPDATA%\SurfaceLightPit\` löschen. Falls Autostart versehentlich aktiv geblieben ist: `shell:startup` über Windows+R öffnen und die SurfaceLightPit-Verknüpfung entfernen.
+**Wie aktualisiere oder deinstalliere ich SurfaceBacklightPit?**  
+Für Updates die laufende Anwendung vollständig beenden und die alte EXE am selben Ort durch die neue ersetzen. Die Einstellungen bleiben bei künftigen Versionen unter dem neuen Namen erhalten. Alte SurfaceLightPit-Einstellungen werden nicht übernommen; eine alte Autostart-Verknüpfung gegebenenfalls manuell entfernen. Zur Deinstallation Autostart deaktivieren, über den Infobereich beenden und den Programmordner löschen. Optional auch `%LOCALAPPDATA%\SurfaceBacklightPit\` löschen. Falls Autostart versehentlich aktiv geblieben ist: `shell:startup` über Windows+R öffnen und die SurfaceBacklightPit-Verknüpfung entfernen.
 
 **Ist das Programm sicher und unabhängig geprüft?**  
 Der Quellcode enthält keine Firmware-Updates, eigenen Treiber, Tastaturaufzeichnung oder beabsichtigten Netzwerkverbindungen. Die EXE ist noch nicht signiert und eine unabhängige Sicherheitsprüfung steht aus. Eine Virenprüfung wird empfohlen. Meldungen des Virenschutzes nicht einfach übergehen, sondern zunächst untersuchen.

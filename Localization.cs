@@ -1,4 +1,4 @@
-namespace SurfaceLightPit;
+namespace SurfaceBacklightPit;
 internal static class Localization
 {
     public static readonly string[] Codes = ["de", "en", "fr", "es", "hi"];
@@ -9,19 +9,21 @@ internal static class Localization
         ["Enable backlight control"] = ["Activer la gestion du rétroéclairage", "Activar el control de retroiluminación", "बैकलाइट नियंत्रण चालू करें"],
         ["Plugged in"] = ["Sur secteur", "Con corriente", "बिजली से जुड़ा"],
         ["On battery"] = ["Sur batterie", "Con batería", "बैटरी पर"],
-        ["Energy saver"] = ["Économiseur d’énergie", "Ahorro de energía", "ऊर्जा बचत मोड"],
+        ["Low battery profile"] = ["Profil batterie faible", "Perfil de batería baja", "कम बैटरी प्रोफ़ाइल"],
+        ["Battery below"] = ["Batterie sous", "Batería por debajo de", "बैटरी इससे कम"],
+        ["Low battery duration"] = ["Durée sur batterie faible", "Duración con batería baja", "कम बैटरी पर अवधि"],
         ["Language"] = ["Langue", "Idioma", "भाषा"],
         ["Start with Windows (tray)"] = ["Démarrer avec Windows (zone de notification)", "Iniciar con Windows (área de notificación)", "Windows के साथ शुरू करें (ट्रे)"],
         ["Pause when display is off"] = ["Suspendre lorsque l’écran est éteint", "Pausar con la pantalla apagada", "स्क्रीन बंद होने पर रोकें"],
         ["Mouse and touch also activate the light"] = ["La souris et le tactile activent aussi la lumière", "El ratón y el toque también activan la luz", "माउस और टच से भी लाइट चालू करें"],
-        ["Times are approximate. Energy saver overrides other profiles. Control off restores Windows default. The light test ends after 60 s or via the button."] = ["Durées approximatives. L’économiseur d’énergie est prioritaire. Sans gestion, réglage Windows par défaut. Le test s’arrête après 60 s ou via le bouton.", "Tiempos aproximados. El ahorro de energía tiene prioridad. Sin control se usa el valor de Windows. La prueba termina tras 60 s o con el botón.", "समय अनुमानित हैं। ऊर्जा बचत मोड को प्राथमिकता है। नियंत्रण बंद होने पर Windows का डिफ़ॉल्ट लागू होगा। लाइट परीक्षण 60 सेकंड में या बटन से समाप्त होगा।"],
+        ["Times are approximate. Low battery profile applies only on battery. The light test ends after 60 s or via the button."] = ["Durées approximatives. Le profil de batterie faible s’applique uniquement sur batterie. Le test s’arrête après 60 s ou via le bouton.", "Tiempos aproximados. El perfil de batería baja solo se aplica con batería. La prueba termina tras 60 s o con el botón.", "समय अनुमानित हैं। कम बैटरी प्रोफ़ाइल केवल बैटरी पर लागू है। लाइट परीक्षण 60 सेकंड में या बटन से समाप्त होगा।"],
         ["Find device"] = ["Rechercher le périphérique", "Buscar dispositivo", "डिवाइस खोजें"],
         ["Hide"] = ["Masquer", "Ocultar", "छिपाएँ"],
         ["Open"] = ["Ouvrir", "Abrir", "खोलें"],
         ["Exit"] = ["Quitter", "Salir", "बंद करें"],
         ["Windows default"] = ["Paramètre Windows", "Predeterminado de Windows", "Windows डिफ़ॉल्ट"],
         ["Always on"] = ["Toujours allumé", "Siempre encendida", "हमेशा चालू"],
-        ["Ready – checking Type Cover"] = ["Prêt – vérification du Type Cover", "Listo – comprobando Type Cover", "तैयार – Type Cover की जाँच"],
+        ["Ready · find device manually"] = ["Prêt · lancer la recherche manuellement", "Listo · buscar dispositivo manualmente", "तैयार · डिवाइस मैन्युअल रूप से खोजें"],
         ["Pause"] = ["Suspendre", "Pausar", "रोकें"],
         ["Enable"] = ["Activer", "Activar", "चालू करें"],
         ["Type Cover detected · light command OK"] = ["Type Cover détecté · commande OK", "Type Cover detectado · comando OK", "Type Cover मिला · लाइट कमांड सफल"],
@@ -34,9 +36,9 @@ internal static class Localization
         ["Power: unknown (battery profile)"] = ["Alimentation : inconnue (profil batterie)", "Alimentación: desconocida (perfil batería)", "पावर: अज्ञात (बैटरी प्रोफ़ाइल)"],
         ["Power: plugged in"] = ["Alimentation : secteur", "Alimentación: corriente", "पावर: बिजली से जुड़ा"],
         ["Power: battery"] = ["Alimentation : batterie", "Alimentación: batería", "पावर: बैटरी"],
-        [" · Energy saver"] = [" · Économiseur d’énergie", " · Ahorro de energía", " · ऊर्जा बचत मोड"],
+        [" · Low battery profile"] = [" · Profil batterie faible", " · Perfil de batería baja", " · कम बैटरी प्रोफ़ाइल"],
         ["Keyboard activity unavailable"] = ["Activité clavier indisponible", "Actividad del teclado no disponible", "कीबोर्ड गतिविधि उपलब्ध नहीं"],
-        ["SurfaceLightPit is already running."] = ["SurfaceLightPit est déjà ouvert.", "SurfaceLightPit ya está en ejecución.", "SurfaceLightPit पहले से चल रहा है।"],
+        ["SurfaceBacklightPit is already running."] = ["SurfaceBacklightPit est déjà ouvert.", "SurfaceBacklightPit ya está en ejecución.", "SurfaceBacklightPit पहले से चल रहा है।"],
     };
     public static string T(string lang, string de, string en)
     {

@@ -1,6 +1,6 @@
-<img src="docs/images/icon.png" width="72" alt="SurfaceLightPit keyboard icon" align="right" />
+<img src="docs/images/icon.png" width="72" alt="SurfaceBacklightPit keyboard icon" align="right" />
 
-# SurfaceLightPit
+# SurfaceBacklightPit
 
 **English** · [Deutsch – vollständige deutsche Dokumentation](README.de.md)
 
@@ -8,66 +8,58 @@
 
 Free, open-source Windows tray utility for the Surface Pro keyboard backlight timeout problem. It sends a verified HID keep-alive command without changing the hardware timer.
 
-[Download test build](https://github.com/Tim-Gurke/SurfaceLightPit/actions) · [Setup](#setup-portable-no-installer) · [FAQ](#faq)
+[Download test build](https://github.com/Tim-Gurke/SurfaceBacklightPit/actions) · [Setup](#setup-portable-no-installer) · [FAQ](#faq)
 
-> Version 1.0.0-rc.1: release candidate, awaiting final hardware and security checks.
+> Version 1.0.1: private diagnostic test build, not a public release. The previous 1.0.0-rc.1 is withdrawn from testing after a Windows crash; cause not confirmed.
 
 ## Features
 
-- Separate AC, battery and Windows energy saver profiles. Energy saver defaults to the native Windows behavior and overrides the other two profiles.
+- Separate AC (60 s by default), battery (30 s) and optional low-battery profile (below 30% by default, Windows default). Low-battery threshold adjustable in 5% increments; AC always takes priority. No Windows energy saver detection in this test build.
 - Windows default, ~30–120 seconds in 10-second increments, ~5/10 minutes, or always on.
 - Optional mouse and touch activity, toggleable 60-second light test, optional autostart and tray controls.
 - Automatic pause when locked or suspended; optional pause when the display is off.
 - Interface: English, Deutsch, Français, Español, हिन्दी.
 - No installation, telemetry, custom driver, firmware modification or simulated keystrokes.
 
-<img src="docs/images/app-de.webp" width="500" alt="SurfaceLightPit 0.1.2 German settings window" />
-
-*Screenshot from the tested 0.1.2 version; 1.0 adds the energy saver profile and languages.*
-
-<img src="docs/images/tray.webp" width="250" alt="SurfaceLightPit keyboard tray icon beside Windows system icons" />
-
 The tray icon is white with amber rays when control or the light test is active. It does not measure the actual LED state.
 
-**Compatibility:** HID command and app verified by the developer on Surface Pro (2017 / Surface Pro 5) with Type Cover USB VID:PID 045E:09C0. The 1.0 release candidate and other models still need physical testing. Unknown devices are rejected. Windows x64; Windows 10 not yet tested.
+**Compatibility:** HID command and app verified by the developer on Surface Pro (2017 / Surface Pro 5) with Type Cover USB VID:PID 045E:09C0. The 1.0.1 diagnostic build and other models still need physical testing. Unknown devices are rejected. Windows x64; Windows 10 not yet tested.
 
 ## Setup (portable, no installer)
 
-1. Download the Windows x64 ZIP from the [latest successful Actions build](https://github.com/Tim-Gurke/SurfaceLightPit/actions) while testing. A stable release is not published yet.
-2. Extract the entire ZIP into a permanent folder, e.g. `C:\Tools\SurfaceLightPit`.
-3. Check the SHA-256 hash against `SHA256SUMS.txt` from the official build using PowerShell: `Get-FileHash .\SurfaceLightPit.exe -Algorithm SHA256`. Scan the file with your antivirus. A matching hash checks integrity, not safety.
+1. Download the Windows x64 ZIP from the [latest successful Actions build](https://github.com/Tim-Gurke/SurfaceBacklightPit/actions) while testing. A stable release is not published yet.
+2. Extract the entire ZIP into a permanent folder, e.g. `C:\Tools\SurfaceBacklightPit`.
+3. Check the SHA-256 hash against `SHA256SUMS.txt` from the official build using PowerShell: `Get-FileHash .\SurfaceBacklightPit.exe -Algorithm SHA256`. Scan the file with your antivirus. A matching hash checks integrity, not safety.
 4. Open the executable normally. If Microsoft Defender SmartScreen identifies an unrecognized app, it may show the following warning (German Windows shown). Only proceed if you have verified the source, trust the file and your security scan is clear. Never ignore a malware detection or circumvent administrator policy.
 
 <img src="docs/images/smartscreen-1.webp" width="480" alt="SmartScreen: More info" />
 
 The **More info** link displays executable and publisher details.
 
-<img src="docs/images/smartscreen-2.webp" width="480" alt="SmartScreen: publisher details and Run anyway" />
-
 The dialog may offer **Run anyway** for a verified, trusted download. This starts the portable program; it does not install it. If the warning cannot be dismissed normally, stop rather than disabling protection. See [Microsoft's explanation of SmartScreen reputation](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation).
 
-5. With a dark keyboard, start the light test. Verify it works, then stop the test or wait 60 seconds.
-6. Enable backlight control and set the three power profiles. The energy saver profile takes priority even on AC when Windows reports energy saver active. Select Windows default to suspend the workaround in that mode. Enable autostart if desired.
+5. Inspect the interface and switch languages first. The diagnostic build starts with control off and does not automatically search for HID devices. Do not start the light test until hardware testing is approved.
+6. After a successful UI-only test and explicit approval to test the hardware, use Find device. Then test light or enable control. Leave autostart off during diagnostics. The low-battery profile applies only on battery; Windows default stops refresh commands.
 
 ## FAQ
 
-**Do I need to install SurfaceLightPit?**  
-No. Download the Windows x64 ZIP from the [latest successful GitHub Actions build](https://github.com/Tim-Gurke/SurfaceLightPit/actions), extract it completely to a permanent folder such as `C:\Tools\SurfaceLightPit\`, and launch `SurfaceLightPit.exe`. No installer and no separate .NET runtime installation are required; the runtime is bundled. Scan the executable with your antivirus before running it.
+**Do I need to install SurfaceBacklightPit?**  
+No. Download the Windows x64 ZIP from the [latest successful GitHub Actions build](https://github.com/Tim-Gurke/SurfaceBacklightPit/actions), extract it completely to a permanent folder such as `C:\Tools\SurfaceBacklightPit\`, and launch `SurfaceBacklightPit.exe`. No installer and no separate .NET runtime installation are required; the runtime is bundled. Scan the executable with your antivirus before running it.
 
 **Do I need administrator rights?**  
 Try launching normally first. If the HID access is denied (Win32 error 5), close the program via the tray menu and test once using Run as administrator. Automatic startup does not elevate privileges. Whether standard-user access works on every system has not yet been verified.
 
 **How do I enable or stop it?**  
-Click Start light test when the backlight is dark. Stop it with the same button, or it ends automatically after 60 seconds. Then enable backlight control and set the plugged-in, battery and energy saver profiles. The window's X button hides it in the tray. Choose Pause to stop sending commands, or Exit to quit completely. The keyboard then returns to its normal timeout; the light need not go out immediately.
+Click Start light test when the backlight is dark. Stop it with the same button, or it ends automatically after 60 seconds. Then enable backlight control and set the plugged-in, battery and low-battery profiles. The window's X button hides it in the tray. Choose Pause to stop sending commands, or Exit to quit completely. The keyboard then returns to its normal timeout; the light need not go out immediately.
 
 **Does it start automatically with Windows?**  
-Only if you enable Start with Windows. A shortcut is created in the current user's Startup folder; no service or registry startup entry is created. Keep the executable at the same path. If you move it, disable and re-enable autostart from the new location.
+Only if you enable Start with Windows. This diagnostic build deliberately starts with control disabled even when the shortcut is present. A shortcut is created in the current user's Startup folder; no service or registry startup entry is created. Keep the executable at the same path. If you move it, disable and re-enable autostart from the new location.
 
 **Where are my settings stored?**  
-Locally in `%LOCALAPPDATA%\SurfaceLightPit\settings.json`. The app has no cloud account, telemetry or network access implemented. It measures session idle time or, in optional keyboard-only mode, receives only raw input headers to note keyboard activity timestamps. It does not retrieve key codes, typed keys or text.
+Locally in `%LOCALAPPDATA%\SurfaceBacklightPit\settings.json`. The app has no cloud account, telemetry or network access implemented. It measures session idle time or, in optional keyboard-only mode, receives only raw input headers to note keyboard activity timestamps. It does not retrieve key codes, typed keys or text.
 
 **How do I update or uninstall it?**  
-For updates, exit the running program and replace the old EXE with the new one at the same path. Settings remain. To uninstall, disable autostart, exit via the tray, delete the extracted program folder and optionally delete `%LOCALAPPDATA%\SurfaceLightPit\` to remove settings. If autostart was left enabled, remove the SurfaceLightPit shortcut from the folder opened by `shell:startup`.
+For updates, exit the running program and replace the old EXE with the new one at the same path. Settings remain for future versions under the new name; previous SurfaceLightPit settings are not migrated. Remove the old SurfaceLightPit startup shortcut manually if present. To uninstall, disable autostart, exit via the tray, delete the extracted program folder and optionally delete `%LOCALAPPDATA%\SurfaceBacklightPit\` to remove settings. If autostart was left enabled, remove the SurfaceBacklightPit shortcut from the folder opened by `shell:startup`.
 
 **Is it safe, and has it been independently audited?**  
 The source contains no firmware flashing, custom drivers, key logging or intentional network connections. The build is unsigned and has not yet received an independent security audit. An antivirus scan is recommended. Do not bypass an antivirus detection; report it and investigate first.
@@ -80,7 +72,7 @@ Yes, if mouse and touch activity is enabled, including a Bluetooth mouse. Disabl
 
 ## Technical details
 
-The tested Microsoft Type Cover exposes a HID collection with usage page FF05, usage 0050 and feature report 24 (usage 0086, payload FF 00 FF 01). The application validates the known device ID and report descriptor, then uses the Windows HID API. It does not write arbitrary reports. It refreshes every 15 seconds while allowed; finite profiles account for the observed hardware grace period. Settings are local in %LOCALAPPDATA%/SurfaceLightPit; the optional autostart uses a per-user Startup shortcut. No keyboard content is recorded.
+The tested Microsoft Type Cover exposes a HID collection with usage page FF05, usage 0050 and feature report 24 (usage 0086, payload FF 00 FF 01). The application validates the known device ID and report descriptor, then uses the Windows HID API. It does not write arbitrary reports. It refreshes every 15 seconds while allowed; finite profiles account for the observed hardware grace period. Settings are local in %LOCALAPPDATA%/SurfaceBacklightPit; the optional autostart uses a per-user Startup shortcut. No keyboard content is recorded.
 
 The enable command was also independently documented by the [Linux Surface project](https://github.com/linux-surface/kernel/pull/69/files). The Windows implementation here is independent. See Microsoft's [HidD_SetFeature API](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/hidsdi/nf-hidsdi-hidd_setfeature).
 
