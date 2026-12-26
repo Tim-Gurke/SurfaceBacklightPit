@@ -40,7 +40,7 @@ internal sealed class MainWindow : Form
     internal MainWindow(bool startHidden)
     {
         this.startHidden = startHidden;
-        Text = "SurfaceBacklightPit 1.0.4";
+        Text = "SurfaceBacklightPit 1.1.0";
         Icon = inactiveIcon;
         Font = new Font("Segoe UI", 10);
         AutoScaleMode = AutoScaleMode.Dpi;

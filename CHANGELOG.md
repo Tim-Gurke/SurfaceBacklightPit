@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0 (first stable release candidate)
+
+- Promotes the successfully tested 1.0.4 functionality without hardware or behavior changes.
+- Independent AC, battery, inclusive low-battery threshold and Windows energy saver profiles; optional autostart, system/light/dark appearance and five UI languages.
+- Portable x64 executable with SHA-256 checksum, Tim-Gurke metadata and MIT license.
+- Public release is pending final binary scans and approval; no digital signature.
+
 ## 1.0.4 (private test build)
 
 - Activate the low-battery profile at or below its configured percentage (inclusive). Boundary and AC transition covered by automated checks.

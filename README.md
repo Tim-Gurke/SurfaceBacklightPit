@@ -10,7 +10,7 @@ Free, open-source Windows tray utility for the Surface Pro keyboard backlight ti
 
 [Download test build](https://github.com/Tim-Gurke/SurfaceBacklightPit/actions) · [Setup](#setup-portable-no-installer) · [FAQ](#faq)
 
-> Version 1.0.4: private test build, not a public release. The previous 1.0.0-rc.1 is withdrawn from testing after a Windows crash; cause not confirmed.
+> Version 1.1.0: first stable release candidate; public release and security scan reports pending. The previous 1.0.0-rc.1 is withdrawn from testing after a Windows crash; cause not confirmed.
 
 ## Features
 
@@ -24,13 +24,13 @@ Free, open-source Windows tray utility for the Surface Pro keyboard backlight ti
 
 The tray icon is white with amber rays when control or the light test is active. It does not measure the actual LED state.
 
-**Compatibility:** HID command and app verified by the developer on Surface Pro (2017 / Surface Pro 5) with Type Cover USB VID:PID 045E:09C0. The HID control, autostart, settings restoration, Windows energy saver detection and the transition from low battery to AC were verified on the developer's Surface through 1.0.3. The inclusive threshold and appearance in 1.0.4 and other models still need physical testing. Unknown devices are rejected. Windows x64; Windows 10 not yet tested.
+**Compatibility:** HID command and app verified by the developer on Surface Pro (2017 / Surface Pro 5) with Type Cover USB VID:PID 045E:09C0. The developer confirmed HID control, the power profiles (including Windows energy saver, inclusive low-battery threshold and the transition to AC), settings restoration, autostart and appearance through 1.0.4 on the tested Surface. Version 1.1.0 uses the same functionality; other models still require testing. Unknown devices are rejected. Windows x64; Windows 10 not yet tested.
 
 ## Setup (portable, no installer)
 
 1. Download the Windows x64 ZIP from the [latest successful Actions build](https://github.com/Tim-Gurke/SurfaceBacklightPit/actions) while testing. A stable release is not published yet.
 2. Extract the entire ZIP into a permanent folder, e.g. `C:\Tools\SurfaceBacklightPit`.
-3. Check the SHA-256 hash against `SHA256SUMS.txt` from the official build using PowerShell: `Get-FileHash .\SurfaceBacklightPit-1.0.4.exe -Algorithm SHA256`. Scan the file with your antivirus. A matching hash checks integrity, not safety.
+3. Check the SHA-256 hash against `SHA256SUMS.txt` from the official build using PowerShell: `Get-FileHash .\SurfaceBacklightPit-1.1.0.exe -Algorithm SHA256`. Scan the file with your antivirus. A matching hash checks integrity, not safety.
 4. Open the executable normally. If Microsoft Defender SmartScreen identifies an unrecognized app, it may show the following warning (German Windows shown). Only proceed if you have verified the source, trust the file and your security scan is clear. Never ignore a malware detection or circumvent administrator policy.
 
 <img src="docs/images/smartscreen-1.webp" width="480" alt="SmartScreen: More info" />
@@ -46,12 +46,12 @@ The dialog may offer **Run anyway** for a verified, trusted download. This start
 
 <img src="docs/images/tray.webp" width="290" alt="SurfaceBacklightPit keyboard icon with amber rays in the Windows 11 tray" />
 
-Click the upward arrow in the notification area to show hidden icons, then drag the keyboard icon to the visible tray near the clock. Alternatively open Settings → Personalization → Taskbar → Other system tray icons and switch on SurfaceBacklightPit (the label may vary with Windows version). The application must be running to appear. The screenshot shows the unchanged tray icon; a current application-window screenshot will be added after 1.0.4 hardware testing.
+Click the upward arrow in the notification area to show hidden icons, then drag the keyboard icon to the visible tray near the clock. Alternatively open Settings → Personalization → Taskbar → Other system tray icons and switch on SurfaceBacklightPit (the label may vary with Windows version). The application must be running to appear. The screenshot shows the unchanged tray icon; a current application-window screenshot will be added after the release candidate is verified.
 
 ## FAQ
 
 **Do I need to install SurfaceBacklightPit?**  
-No. Download the Windows x64 ZIP from the [latest successful GitHub Actions build](https://github.com/Tim-Gurke/SurfaceBacklightPit/actions), extract it completely to a permanent folder such as `C:\Tools\SurfaceBacklightPit\`, and launch `SurfaceBacklightPit-1.0.4.exe`. No installer and no separate .NET runtime installation are required; the runtime is bundled. Scan the executable with your antivirus before running it.
+No. Download the Windows x64 ZIP from the [latest successful GitHub Actions build](https://github.com/Tim-Gurke/SurfaceBacklightPit/actions), extract it completely to a permanent folder such as `C:\Tools\SurfaceBacklightPit\`, and launch `SurfaceBacklightPit-1.1.0.exe`. No installer and no separate .NET runtime installation are required; the runtime is bundled. Scan the executable with your antivirus before running it.
 
 **Do I need administrator rights?**  
 Try launching normally first. If the HID access is denied (Win32 error 5), close the program via the tray menu and test once using Run as administrator. Automatic startup does not elevate privileges. Whether standard-user access works on every system has not yet been verified.
@@ -90,6 +90,10 @@ The tested Microsoft Type Cover exposes a HID collection with usage page FF05, u
 
 The enable command was also independently documented by the [Linux Surface project](https://github.com/linux-surface/kernel/pull/69/files). The Windows implementation here is independent. See Microsoft's [HidD_SetFeature API](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/hidsdi/nf-hidsdi-hidd_setfeature).
 
+## Security & verification
+
+The final ZIP and EXE will be scanned before public release. The SHA-256 checksum for the EXE is included in `SHA256SUMS.txt`. Scan report links, archive checksum and verification date will be added after verification. The published files must match the verified hashes. A clean antivirus report does not constitute a security guarantee.
+
 ## Build from source
 
 Install the .NET 10 SDK on Windows and run:
@@ -98,7 +102,7 @@ Install the .NET 10 SDK on Windows and run:
 dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish
 ```
 
-GitHub Actions builds the portable x64 executable and runs profile-priority checks. The 1.0.4 test artifact is built on the test/1.0.4 branch.
+GitHub Actions builds the portable x64 executable and runs profile-priority checks. The final 1.1.0 release candidate artifact is built on the release/1.1.0 branch. After security checks, the identical archive will be attached to a GitHub Release rather than rebuilt.
 
 ## Compatibility feedback
 

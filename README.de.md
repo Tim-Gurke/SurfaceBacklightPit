@@ -10,7 +10,7 @@ Kostenloses, quelloffenes Windows-Tool für das Type Cover am Surface Pro. Ein b
 
 [Testversion herunterladen](https://github.com/Tim-Gurke/SurfaceBacklightPit/actions) · [Einrichtung](#einrichtung-portabel-ohne-installation) · [FAQ](#faq)
 
-> Version 1.0.4: privater Test-Build, keine öffentliche Freigabe. Version 1.0.0-rc.1 wurde nach einem Windows-Absturz zurückgezogen; die Ursache ist noch nicht bestätigt.
+> Version 1.1.0: Kandidat für die erste stabile Veröffentlichung; öffentliche Freigabe und Scannergebnisse stehen noch aus. Version 1.0.0-rc.1 wurde nach einem Windows-Absturz zurückgezogen; die Ursache ist noch nicht bestätigt.
 
 ## Funktionen
 
@@ -24,13 +24,13 @@ Kostenloses, quelloffenes Windows-Tool für das Type Cover am Surface Pro. Ein b
 
 Das Symbol ist weiß und zeigt bei aktiver Steuerung oder Lichttest gelbe Strahlen. Es misst nicht den tatsächlichen LED-Zustand.
 
-**Kompatibilität:** HID-Befehl und Anwendung am Surface Pro 5 (2017) mit Type Cover USB VID:PID 045E:09C0 praktisch bestätigt. Die HID-Steuerung, der Autostart, die Wiederherstellung der Einstellungen, der Windows-Energiesparmodus und der Wechsel vom Niedrigakku-Profil zum Netzbetrieb wurden bis einschließlich 1.0.3 am Surface des Entwicklers bestätigt. Die inklusive Akkugrenze und Darstellung in 1.0.4 sowie weitere Modelle müssen noch praktisch getestet werden. Unbekannte Geräte werden abgewiesen. Windows x64; Windows 10 bislang nicht getestet.
+**Kompatibilität:** HID-Befehl und Anwendung am Surface Pro 5 (2017) mit Type Cover USB VID:PID 045E:09C0 praktisch bestätigt. HID-Steuerung, sämtliche Energieprofile einschließlich Windows-Energiesparmodus, inklusive Akkugrenze und Wechsel zum Netzbetrieb, Einstellungswiederherstellung, Autostart sowie Darstellung wurden bis einschließlich 1.0.4 am Surface des Entwicklers bestätigt. 1.1.0 übernimmt diese Funktionen unverändert. Andere Modelle müssen noch praktisch getestet werden. Unbekannte Geräte werden abgewiesen. Windows x64; Windows 10 bislang nicht getestet.
 
 ## Einrichtung (portabel, ohne Installation)
 
 1. Die Windows-x64-ZIP aus dem [letzten erfolgreichen Actions-Build](https://github.com/Tim-Gurke/SurfaceBacklightPit/actions) herunterladen. Eine stabile Version ist noch nicht veröffentlicht.
 2. Die ZIP vollständig in einen festen Ordner entpacken, etwa `C:\Tools\SurfaceBacklightPit`.
-3. Die SHA-256-Prüfsumme mit `SHA256SUMS.txt` aus dem offiziellen Build abgleichen: in PowerShell `Get-FileHash .\SurfaceBacklightPit-1.0.4.exe -Algorithm SHA256` ausführen. Die Datei mit dem Virenschutz prüfen. Eine übereinstimmende Prüfsumme bestätigt die Integrität, nicht die Unbedenklichkeit.
+3. Die SHA-256-Prüfsumme mit `SHA256SUMS.txt` aus dem offiziellen Build abgleichen: in PowerShell `Get-FileHash .\SurfaceBacklightPit-1.1.0.exe -Algorithm SHA256` ausführen. Die Datei mit dem Virenschutz prüfen. Eine übereinstimmende Prüfsumme bestätigt die Integrität, nicht die Unbedenklichkeit.
 4. EXE normal starten. Microsoft Defender SmartScreen kann bei einer unbekannten Anwendung folgende Warnung anzeigen. Nur fortfahren, wenn Quelle und Datei überprüft sind, du ihnen vertraust und der Virenschutz keine Bedrohung meldet. Schadsoftwaremeldungen oder Administratorrichtlinien nicht umgehen.
 
 <img src="docs/images/smartscreen-1.webp" width="480" alt="SmartScreen: Weitere Informationen" />
@@ -46,12 +46,12 @@ Bei einem geprüften, vertrauenswürdigen Download bietet der Dialog gegebenenfa
 
 <img src="docs/images/tray.webp" width="290" alt="SurfaceBacklightPit-Tastatursymbol mit gelben Strahlen im Windows-11-Infobereich" />
 
-Den Pfeil nach oben im Infobereich anklicken und das Tastatursymbol per Maus zu den sichtbaren Symbolen neben der Uhr ziehen. Alternativ: Einstellungen → Personalisierung → Taskleiste → Andere Taskleistensymbole (bzw. Symbole in der Taskleistenecke, je nach Windows-Version) und SurfaceBacklightPit einschalten. Das Programm muss dafür laufen. Das Bild zeigt das unveränderte Symbol; ein aktuelles Programmfenster-Bild folgt nach dem Praxistest der 1.0.4.
+Den Pfeil nach oben im Infobereich anklicken und das Tastatursymbol per Maus zu den sichtbaren Symbolen neben der Uhr ziehen. Alternativ: Einstellungen → Personalisierung → Taskleiste → Andere Taskleistensymbole (bzw. Symbole in der Taskleistenecke, je nach Windows-Version) und SurfaceBacklightPit einschalten. Das Programm muss dafür laufen. Das Bild zeigt das unveränderte Symbol; ein aktuelles Programmfenster-Bild folgt nach Überprüfung des Release-Kandidaten.
 
 ## FAQ
 
 **Muss SurfaceBacklightPit installiert werden?**  
-Nein. Die Windows-x64-ZIP aus dem [letzten erfolgreichen GitHub-Actions-Build](https://github.com/Tim-Gurke/SurfaceBacklightPit/actions) vollständig in einen festen Ordner entpacken, beispielsweise `C:\Tools\SurfaceBacklightPit\`. Danach `SurfaceBacklightPit-1.0.4.exe` starten. Ein Installer oder eine separate .NET-Installation sind nicht erforderlich; die Laufzeitumgebung ist enthalten. Die EXE vor dem Start mit einem Virenscanner prüfen.
+Nein. Die Windows-x64-ZIP aus dem [letzten erfolgreichen GitHub-Actions-Build](https://github.com/Tim-Gurke/SurfaceBacklightPit/actions) vollständig in einen festen Ordner entpacken, beispielsweise `C:\Tools\SurfaceBacklightPit\`. Danach `SurfaceBacklightPit-1.1.0.exe` starten. Ein Installer oder eine separate .NET-Installation sind nicht erforderlich; die Laufzeitumgebung ist enthalten. Die EXE vor dem Start mit einem Virenscanner prüfen.
 
 **Benötige ich Administratorrechte?**  
 Zunächst normal starten. Bei verweigertem HID-Zugriff (Win32-Fehler 5) das Programm über das Infobereich-Menü beenden und testweise als Administrator starten. Der Autostart erhöht die Rechte nicht automatisch. Der Zugriff ohne Administratorrechte ist noch nicht auf allen Systemen bestätigt.
@@ -90,6 +90,10 @@ Das getestete Type Cover stellt eine HID-Collection mit Usage Page FF05, Usage 0
 
 Der Befehl ist auch im [Linux-Surface-Projekt](https://github.com/linux-surface/kernel/pull/69/files) dokumentiert. Die Windows-Implementierung ist eigenständig. [Microsoft HID-API](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/hidsdi/nf-hidsdi-hidd_setfeature).
 
+## Sicherheit und Überprüfung
+
+Die finale ZIP und EXE werden vor der öffentlichen Freigabe überprüft. Die SHA-256-Prüfsumme der EXE steht in `SHA256SUMS.txt`. Scannergebnis-Links, ZIP-Prüfsumme und Prüfdatum werden nach der Überprüfung ergänzt. Die veröffentlichten Dateien müssen den geprüften Prüfsummen entsprechen. Ein unauffälliges Scannergebnis ist keine Sicherheitsgarantie.
+
 ## Selbst kompilieren
 
 .NET 10 SDK unter Windows installieren und ausführen:
@@ -98,7 +102,7 @@ Der Befehl ist auch im [Linux-Surface-Projekt](https://github.com/linux-surface/
 dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish
 ```
 
-GitHub Actions erstellt die portable x64-EXE und prüft die Profilprioritäten. Die Testversion 1.0.4 wird auf dem Branch test/1.0.4 gebaut.
+GitHub Actions erstellt die portable x64-EXE und prüft die Profilprioritäten. Der finale Release-Kandidat 1.1.0 wird auf dem Branch release/1.1.0 gebaut. Nach der Sicherheitsüberprüfung wird genau das geprüfte Archiv als GitHub-Release angehängt, ohne erneuten Build.
 
 ## Kompatibilität verbessern
 
