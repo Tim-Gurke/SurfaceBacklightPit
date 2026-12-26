@@ -10,8 +10,8 @@ internal sealed class MainWindow : Form
     private readonly bool startHidden;
     private readonly TableLayoutPanel layout;
     private readonly CheckBox enabled = new(), startup = new(), pauseDisplay = new(), mouseActivity = new();
-    private readonly ComboBox ac = new(), battery = new(), language = new();
-    private readonly Label heading = new(), status = new(), power = new(), acLabel = new(), batteryLabel = new(), languageLabel = new(), hint = new();
+    private readonly ComboBox ac = new(), battery = new(), saver = new(), language = new();
+    private readonly Label heading = new(), status = new(), power = new(), acLabel = new(), batteryLabel = new(), saverLabel = new(), languageLabel = new(), hint = new();
     private readonly Button test = new(), scan = new(), hide = new();
     private readonly NotifyIcon tray = new();
     private readonly ToolStripMenuItem openItem = new(), pauseItem = new(), exitItem = new();
@@ -25,26 +25,25 @@ internal sealed class MainWindow : Form
     private int previousMode = int.MinValue;
     private IntPtr powerNotification;
     private static Guid ConsoleDisplayState = new("6fe69556-704a-47a0-8f24-c28d936fda47");
-    private bool De => settings.Language == "de";
-    private string T(string de, string en) => De ? de : en;
+    private string T(string de, string en) => Localization.T(settings.Language, de, en);
 
     internal MainWindow(bool startHidden)
     {
         this.startHidden = startHidden;
-        Text = "SurfaceLightPit 0.1.2";
+        Text = "SurfaceLightPit 1.0.0-rc.1";
         Icon = inactiveIcon;
         Font = new Font("Segoe UI", 10);
         AutoScaleMode = AutoScaleMode.Dpi;
-        ClientSize = new Size(520, 530);
+        ClientSize = new Size(550, 590);
         MinimumSize = new Size(420, 400);
         StartPosition = FormStartPosition.CenterScreen;
         BackColor = Color.FromArgb(245, 248, 251);
         ForeColor = Color.FromArgb(27, 38, 53);
 
-        layout = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(22), ColumnCount = 2, RowCount = 10, AutoScroll = true };
+        layout = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(22), ColumnCount = 2, RowCount = 11, AutoScroll = true };
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 46));
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 54));
-        for (int i = 0; i < 10; i++) layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        for (int i = 0; i < 11; i++) layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         Controls.Add(layout);
 
         void Wide(Control c, int row)
@@ -71,18 +70,18 @@ internal sealed class MainWindow : Form
             box.Margin = new Padding(0, 3, 0, 12);
             layout.Controls.Add(label, 0, row); layout.Controls.Add(box, 1, row);
         }
-        Pair(acLabel, ac, 4); Pair(batteryLabel, battery, 5);
+        Pair(acLabel, ac, 4); Pair(batteryLabel, battery, 5); Pair(saverLabel, saver, 6);
         var toggles = new FlowLayoutPanel { AutoSize = true, FlowDirection = FlowDirection.TopDown, WrapContents = false };
         startup.AutoSize = pauseDisplay.AutoSize = mouseActivity.AutoSize = true;
         mouseActivity.Checked = settings.IncludeMouse;
         startup.Checked = Settings.AutoStart;
         pauseDisplay.Checked = settings.PauseDisplay;
-        toggles.Controls.Add(mouseActivity); toggles.Controls.Add(pauseDisplay); toggles.Controls.Add(startup); Wide(toggles, 6);
-        Pair(languageLabel, language, 7);
-        language.Items.AddRange(["Deutsch", "English"]);
-        language.SelectedIndex = De ? 0 : 1;
+        toggles.Controls.Add(mouseActivity); toggles.Controls.Add(pauseDisplay); toggles.Controls.Add(startup); Wide(toggles, 7);
+        Pair(languageLabel, language, 8);
+        language.Items.AddRange(Localization.Names);
+        language.SelectedIndex = Array.IndexOf(Localization.Codes, settings.Language);
         hint.AutoSize = true; hint.MaximumSize = new Size(475, 0);
-        hint.ForeColor = Color.FromArgb(76, 91, 109); Wide(hint, 8);
+        hint.ForeColor = Color.FromArgb(76, 91, 109); Wide(hint, 9);
         var buttons = new FlowLayoutPanel { AutoSize = true, WrapContents = true };
         foreach (var b in new[] { test, scan, hide })
         {
@@ -90,7 +89,7 @@ internal sealed class MainWindow : Form
             buttons.Controls.Add(b);
         }
         test.BackColor = Color.FromArgb(32, 99, 164); test.ForeColor = Color.White; test.FlatStyle = FlatStyle.Flat;
-        Wide(buttons, 9);
+        Wide(buttons, 10);
         var menu = new ContextMenuStrip();
         menu.Items.AddRange([openItem, pauseItem, new ToolStripSeparator(), exitItem]);
         tray.Icon = Icon; tray.Text = "SurfaceLightPit"; tray.ContextMenuStrip = menu; tray.Visible = true;
@@ -104,6 +103,7 @@ internal sealed class MainWindow : Form
         enabled.CheckedChanged += (_, _) => SaveAndReset();
         ac.SelectedIndexChanged += (_, _) => SaveAndReset();
         battery.SelectedIndexChanged += (_, _) => SaveAndReset();
+        saver.SelectedIndexChanged += (_, _) => SaveAndReset();
         pauseDisplay.CheckedChanged += (_, _) => SaveAndReset();
         mouseActivity.CheckedChanged += (_, _) => SaveAndReset();
         startup.CheckedChanged += (_, _) =>
@@ -115,7 +115,8 @@ internal sealed class MainWindow : Form
         language.SelectedIndexChanged += (_, _) =>
         {
             if (initializing) return;
-            settings.Language = language.SelectedIndex == 0 ? "de" : "en";
+            if (language.SelectedIndex < 0) return;
+            settings.Language = Localization.Codes[language.SelectedIndex];
             ApplyLanguage(); SaveAndReset(); FitWindow();
         };
         ApplyLanguage();
@@ -142,24 +143,26 @@ internal sealed class MainWindow : Form
         enabled.Text = T("Beleuchtungssteuerung aktivieren", "Enable backlight control");
         acLabel.Text = T("Netzbetrieb", "Plugged in");
         batteryLabel.Text = T("Akkubetrieb", "On battery");
+        saverLabel.Text = T("Energiesparmodus", "Energy saver");
         languageLabel.Text = T("Sprache", "Language");
         startup.Text = T("Mit Windows starten (Infobereich)", "Start with Windows (tray)");
         pauseDisplay.Text = T("Bei ausgeschaltetem Display pausieren", "Pause when display is off");
         mouseActivity.Text = T("Auch Maus und Touch aktivieren das Licht", "Mouse and touch also activate the light");
-        hint.Text = T("Zeiten sind ungefähr. Ohne Steuerung gilt der Windows-Standard. Der Lichttest endet automatisch nach 60 s oder per Schaltfläche.",
-                      "Times are approximate. Control off restores Windows default. The light test ends after 60 s or via the button.");
+        hint.Text = T("Zeiten sind ungefähr. Energiesparmodus hat Vorrang. Ohne Steuerung gilt der Windows-Standard. Der Lichttest endet nach 60 s oder per Schaltfläche.",
+                      "Times are approximate. Energy saver overrides other profiles. Control off restores Windows default. The light test ends after 60 s or via the button.");
         UpdateTestText();
         scan.Text = T("Gerät suchen", "Find device");
         hide.Text = T("Minimieren", "Hide");
         openItem.Text = T("Öffnen", "Open");
         exitItem.Text = T("Beenden", "Exit");
-        foreach (var box in new[] { ac, battery })
+        foreach (var box in new[] { ac, battery, saver })
         {
             box.Items.Clear();
             box.Items.AddRange(Modes.Select(v => v == 0 ? T("Windows-Standard", "Windows default") : v == -1 ? T("Dauerhaft an", "Always on") : v >= 300 ? $"{v / 60} min" : $"{v} s").Cast<object>().ToArray());
         }
         ac.SelectedIndex = Math.Max(0, Array.IndexOf(Modes, settings.Ac));
         battery.SelectedIndex = Math.Max(0, Array.IndexOf(Modes, settings.Battery));
+        saver.SelectedIndex = Math.Max(0, Array.IndexOf(Modes, settings.Saver));
         UpdatePauseText();
         SetStatus(T("Bereit – Type Cover wird geprüft", "Ready – checking Type Cover"));
         initializing = old;
@@ -172,6 +175,7 @@ internal sealed class MainWindow : Form
         settings.Enabled = enabled.Checked;
         settings.Ac = Modes[Math.Max(0, ac.SelectedIndex)];
         settings.Battery = Modes[Math.Max(0, battery.SelectedIndex)];
+        settings.Saver = Modes[Math.Max(0, saver.SelectedIndex)];
         settings.PauseDisplay = pauseDisplay.Checked;
         settings.IncludeMouse = mouseActivity.Checked;
         if (!settings.Enabled && testUntil > 0) StopTest();
@@ -191,9 +195,10 @@ internal sealed class MainWindow : Form
         int borderW = Width - ClientSize.Width, borderH = Height - ClientSize.Height;
         int maxW = Math.Max(1, area.Width - borderW - 20);
         int maxH = Math.Max(1, area.Height - borderH - 20);
-        int preferredW = Math.Min(maxW, Math.Max(ClientSize.Width, (int)Math.Ceiling(520 * DeviceDpi / 96.0)));
+        int preferredW = Math.Min(maxW, Math.Max(ClientSize.Width, (int)Math.Ceiling(550 * DeviceDpi / 96.0)));
         ClientSize = new Size(preferredW, Math.Min(ClientSize.Height, maxH));
         hint.MaximumSize = new Size(Math.Max(100, preferredW - layout.Padding.Horizontal - 12), 0);
+        power.MaximumSize = hint.MaximumSize;
         layout.PerformLayout();
         int measured = Math.Max(layout.GetPreferredSize(new Size(preferredW, 0)).Height,
             layout.GetRowHeights().Sum() + layout.Padding.Vertical);
@@ -254,7 +259,8 @@ internal sealed class MainWindow : Form
 
     private bool IsPaused => locked || sleeping || (settings.PauseDisplay && displayKnown && displayOff);
 
-    private int EffectiveMode => SystemInformation.PowerStatus.PowerLineStatus == PowerLineStatus.Online ? settings.Ac : settings.Battery;
+    private static bool EnergySaverActive => GetSystemPowerStatus(out var state) && state.SystemStatusFlag == 1;
+    private int EffectiveMode => EnergySaverActive ? settings.Saver : SystemInformation.PowerStatus.PowerLineStatus == PowerLineStatus.Online ? settings.Ac : settings.Battery;
 
     private void UpdateIcon()
     {
@@ -296,7 +302,9 @@ internal sealed class MainWindow : Form
         bool onAc = line == PowerLineStatus.Online;
         power.Text = line == PowerLineStatus.Unknown ? T("Stromquelle: unbekannt (Akkuprofil)", "Power: unknown (battery profile)") :
             onAc ? T("Stromquelle: Netzbetrieb", "Power: plugged in") : T("Stromquelle: Akku", "Power: battery");
-        int mode = onAc ? settings.Ac : settings.Battery;
+        bool saving = EnergySaverActive;
+        if (saving) power.Text += T(" · Energiesparmodus", " · Energy saver");
+        int mode = saving ? settings.Saver : onAc ? settings.Ac : settings.Battery;
         long now = Environment.TickCount64;
         if (testUntil > 0 && (now >= testUntil || IsPaused || (displayKnown && displayOff))) StopTest();
         UpdateIcon();
@@ -398,6 +406,8 @@ internal sealed class MainWindow : Form
         }
         base.WndProc(ref m);
     }
+    [StructLayout(LayoutKind.Sequential)] private struct NativePowerStatus { public byte ACLineStatus, BatteryFlag, BatteryLifePercent, SystemStatusFlag; public uint BatteryLifeTime, BatteryFullLifeTime; }
+    [DllImport("kernel32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool GetSystemPowerStatus(out NativePowerStatus status);
     [StructLayout(LayoutKind.Sequential)] private struct RawDevice { public ushort UsagePage, Usage; public uint Flags; public IntPtr Target; }
     [StructLayout(LayoutKind.Sequential)] private struct RawHeader { public uint Type, Size; public IntPtr Device, WParam; }
     [DllImport("user32.dll", SetLastError=true)] private static extern bool RegisterRawInputDevices([In] RawDevice[] devices, uint count, uint size);

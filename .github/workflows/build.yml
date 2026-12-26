@@ -20,10 +20,12 @@ jobs:
         shell: pwsh
         run: |
           if (!(Test-Path publish/SurfaceLightPit.exe)) { throw "EXE missing" }
-          Get-FileHash publish/SurfaceLightPit.exe -Algorithm SHA256 | Format-List
+          $hash = (Get-FileHash publish/SurfaceLightPit.exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  SurfaceLightPit.exe" | Set-Content publish/SHA256SUMS.txt -Encoding ascii
+          Write-Host $hash
           Copy-Item LICENSE publish/
       - uses: actions/upload-artifact@v4
         with:
-          name: SurfaceLightPit-0.1.2-win-x64
+          name: SurfaceLightPit-1.0.0-rc.1-win-x64
           path: publish/
           if-no-files-found: error

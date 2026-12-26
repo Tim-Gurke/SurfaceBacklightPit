@@ -8,9 +8,10 @@ internal sealed class Settings
     public bool Enabled { get; set; }
     public int Ac { get; set; } = -1;
     public int Battery { get; set; } = 60;
+    public int Saver { get; set; } = 0;
     public bool PauseDisplay { get; set; } = true;
     public bool IncludeMouse { get; set; } = true;
-    public string Language { get; set; } = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "de" ? "de" : "en";
+    public string Language { get; set; } = Localization.Normalize(System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);
     private static string DirectoryPath => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SurfaceLightPit");
     private static string FilePath => Path.Combine(DirectoryPath, "settings.json");
     public static Settings Load()
@@ -20,6 +21,8 @@ internal sealed class Settings
             var s = JsonSerializer.Deserialize<Settings>(File.ReadAllText(FilePath)) ?? new();
             s.Ac = Valid(s.Ac) ? s.Ac : 0;
             s.Battery = Valid(s.Battery) ? s.Battery : 0;
+            s.Saver = Valid(s.Saver) ? s.Saver : 0;
+            s.Language = Localization.Normalize(s.Language);
             return s;
         }
         catch { return new(); }
