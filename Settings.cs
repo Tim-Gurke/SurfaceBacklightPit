@@ -9,6 +9,7 @@ internal sealed class Settings
     public int Ac { get; set; } = -1;
     public int Battery { get; set; } = 60;
     public bool PauseDisplay { get; set; } = true;
+    public bool IncludeMouse { get; set; } = true;
     public string Language { get; set; } = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "de" ? "de" : "en";
     private static string DirectoryPath => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SurfaceLightPit");
     private static string FilePath => Path.Combine(DirectoryPath, "settings.json");
@@ -23,7 +24,7 @@ internal sealed class Settings
         }
         catch { return new(); }
     }
-    private static bool Valid(int v) => v is -1 or 0 or 30 or 60 or 120 or 300;
+    private static bool Valid(int v) => v is -1 or 0 or 300 or 600 || (v >= 30 && v <= 120 && v % 10 == 0);
     public void Save()
     {
         Directory.CreateDirectory(DirectoryPath);

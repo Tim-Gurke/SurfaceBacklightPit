@@ -9,14 +9,17 @@ internal sealed class MainWindow : Form
     private readonly Settings settings = Settings.Load();
     private readonly bool startHidden;
     private readonly TableLayoutPanel layout;
-    private readonly CheckBox enabled = new(), startup = new(), pauseDisplay = new();
+    private readonly CheckBox enabled = new(), startup = new(), pauseDisplay = new(), mouseActivity = new();
     private readonly ComboBox ac = new(), battery = new(), language = new();
     private readonly Label heading = new(), status = new(), power = new(), acLabel = new(), batteryLabel = new(), languageLabel = new(), hint = new();
     private readonly Button test = new(), scan = new(), hide = new();
     private readonly NotifyIcon tray = new();
     private readonly ToolStripMenuItem openItem = new(), pauseItem = new(), exitItem = new();
     private readonly System.Windows.Forms.Timer timer = new() { Interval = 1000 };
-    private static readonly int[] Modes = [0, 30, 60, 120, 300, -1];
+    private static readonly int[] Modes = [0, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 300, 600, -1];
+    private readonly Icon inactiveIcon = LoadIcon("SurfaceLightPit.ico"), activeIcon = LoadIcon("SurfaceLightPitActive.ico");
+    private bool iconActive, keyboardTracking;
+    private long lastKeyboardActivity = -1, testUntil;
     private bool initializing = true, quitting, locked, sleeping, busy, displayOff, displayKnown, finalPulse;
     private long nextPulse, previousIdle = -1;
     private int previousMode = int.MinValue;
@@ -28,8 +31,8 @@ internal sealed class MainWindow : Form
     internal MainWindow(bool startHidden)
     {
         this.startHidden = startHidden;
-        Text = "SurfaceLightPit 0.1.1";
-        Icon = System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath) ?? SystemIcons.Application;
+        Text = "SurfaceLightPit 0.1.2";
+        Icon = inactiveIcon;
         Font = new Font("Segoe UI", 10);
         AutoScaleMode = AutoScaleMode.Dpi;
         ClientSize = new Size(520, 530);
@@ -70,10 +73,11 @@ internal sealed class MainWindow : Form
         }
         Pair(acLabel, ac, 4); Pair(batteryLabel, battery, 5);
         var toggles = new FlowLayoutPanel { AutoSize = true, FlowDirection = FlowDirection.TopDown, WrapContents = false };
-        startup.AutoSize = pauseDisplay.AutoSize = true;
+        startup.AutoSize = pauseDisplay.AutoSize = mouseActivity.AutoSize = true;
+        mouseActivity.Checked = settings.IncludeMouse;
         startup.Checked = Settings.AutoStart;
         pauseDisplay.Checked = settings.PauseDisplay;
-        toggles.Controls.Add(pauseDisplay); toggles.Controls.Add(startup); Wide(toggles, 6);
+        toggles.Controls.Add(mouseActivity); toggles.Controls.Add(pauseDisplay); toggles.Controls.Add(startup); Wide(toggles, 6);
         Pair(languageLabel, language, 7);
         language.Items.AddRange(["Deutsch", "English"]);
         language.SelectedIndex = De ? 0 : 1;
@@ -96,11 +100,12 @@ internal sealed class MainWindow : Form
         exitItem.Click += (_, _) => { quitting = true; Close(); };
         hide.Click += (_, _) => Hide();
         scan.Click += async (_, _) => await DeviceCommand(false);
-        test.Click += async (_, _) => { if (!locked && !sleeping && !displayOff) await DeviceCommand(true); };
+        test.Click += async (_, _) => await ToggleTest();
         enabled.CheckedChanged += (_, _) => SaveAndReset();
         ac.SelectedIndexChanged += (_, _) => SaveAndReset();
         battery.SelectedIndexChanged += (_, _) => SaveAndReset();
         pauseDisplay.CheckedChanged += (_, _) => SaveAndReset();
+        mouseActivity.CheckedChanged += (_, _) => SaveAndReset();
         startup.CheckedChanged += (_, _) =>
         {
             if (initializing) return;
@@ -128,7 +133,7 @@ internal sealed class MainWindow : Form
             if (!quitting && e.CloseReason == CloseReason.UserClosing) { e.Cancel = true; Hide(); }
             else { quitting = true; timer.Stop(); tray.Visible = false; }
         };
-        FormClosed += (_, _) => { timer.Dispose(); tray.Dispose(); menu.Dispose(); };
+        FormClosed += (_, _) => { timer.Dispose(); tray.Dispose(); menu.Dispose(); inactiveIcon.Dispose(); activeIcon.Dispose(); };
     }
 
     private void ApplyLanguage()
@@ -140,9 +145,10 @@ internal sealed class MainWindow : Form
         languageLabel.Text = T("Sprache", "Language");
         startup.Text = T("Mit Windows starten (Infobereich)", "Start with Windows (tray)");
         pauseDisplay.Text = T("Bei ausgeschaltetem Display pausieren", "Pause when display is off");
-        hint.Text = T("Nachleuchtdauer ungefähr. Aktivität umfasst auch Maus und Touch. Das Type Cover schaltet nach dem letzten Befehl selbst ab.",
-                      "Timeouts are approximate. Activity includes mouse and touch. The Type Cover turns itself off after the last command.");
-        test.Text = T("Lichttest", "Test light");
+        mouseActivity.Text = T("Auch Maus und Touch aktivieren das Licht", "Mouse and touch also activate the light");
+        hint.Text = T("Zeiten sind ungefähr. Ohne Steuerung gilt der Windows-Standard. Der Lichttest endet automatisch nach 60 s oder per Schaltfläche.",
+                      "Times are approximate. Control off restores Windows default. The light test ends after 60 s or via the button.");
+        UpdateTestText();
         scan.Text = T("Gerät suchen", "Find device");
         hide.Text = T("Minimieren", "Hide");
         openItem.Text = T("Öffnen", "Open");
@@ -150,7 +156,7 @@ internal sealed class MainWindow : Form
         foreach (var box in new[] { ac, battery })
         {
             box.Items.Clear();
-            box.Items.AddRange([T("Windows-Standard", "Windows default"), "30 s", "60 s", "120 s", "5 min", T("Dauerhaft an", "Always on")]);
+            box.Items.AddRange(Modes.Select(v => v == 0 ? T("Windows-Standard", "Windows default") : v == -1 ? T("Dauerhaft an", "Always on") : v >= 300 ? $"{v / 60} min" : $"{v} s").Cast<object>().ToArray());
         }
         ac.SelectedIndex = Math.Max(0, Array.IndexOf(Modes, settings.Ac));
         battery.SelectedIndex = Math.Max(0, Array.IndexOf(Modes, settings.Battery));
@@ -167,7 +173,11 @@ internal sealed class MainWindow : Form
         settings.Ac = Modes[Math.Max(0, ac.SelectedIndex)];
         settings.Battery = Modes[Math.Max(0, battery.SelectedIndex)];
         settings.PauseDisplay = pauseDisplay.Checked;
+        settings.IncludeMouse = mouseActivity.Checked;
+        if (!settings.Enabled && testUntil > 0) StopTest();
+        UpdateKeyboardTracking();
         UpdatePauseText();
+        UpdateIcon();
         previousMode = int.MinValue;
         nextPulse = 0;
         try { settings.Save(); } catch (Exception ex) { MessageBox.Show(ex.Message, "SurfaceLightPit"); }
@@ -207,15 +217,15 @@ internal sealed class MainWindow : Form
         tray.Text = text.Length > 60 ? "SurfaceLightPit · " + text[..40] : text.Length == 0 ? "SurfaceLightPit" : text;
     }
 
-    private async Task DeviceCommand(bool send)
+    private async Task<bool> DeviceCommand(bool send)
     {
-        if (busy || quitting) return;
+        if (busy || quitting) return false;
         busy = true; test.Enabled = scan.Enabled = false;
         if (send) nextPulse = Environment.TickCount64 + 15000;
         try
         {
             var result = await Task.Run(() => SurfaceHid.Pulse(send));
-            if (quitting || IsDisposed) return;
+            if (quitting || IsDisposed) return false;
             if (result.Ok)
             {
                 SetStatus(send ? T("Type Cover erkannt · Lichtbefehl OK", "Type Cover detected · light command OK")
@@ -228,9 +238,56 @@ internal sealed class MainWindow : Form
                           (result.Error == 5 ? T(" · ggf. als Administrator testen", " · try running as administrator") : ""));
                 nextPulse = Environment.TickCount64 + 30000;
             }
+            return result.Ok;
         }
-        catch (Exception ex) { if (!quitting) SetStatus(ex.Message); }
+        catch (Exception ex) { if (!quitting) SetStatus(ex.Message); return false; }
         finally { busy = false; if (!quitting) test.Enabled = scan.Enabled = true; }
+    }
+
+    private static Icon LoadIcon(string name)
+    {
+        using var stream = typeof(MainWindow).Assembly.GetManifestResourceStream(name);
+        if (stream == null) return (Icon)SystemIcons.Application.Clone();
+        using var icon = new Icon(stream);
+        return (Icon)icon.Clone();
+    }
+
+    private bool IsPaused => locked || sleeping || (settings.PauseDisplay && displayKnown && displayOff);
+
+    private int EffectiveMode => SystemInformation.PowerStatus.PowerLineStatus == PowerLineStatus.Online ? settings.Ac : settings.Battery;
+
+    private void UpdateIcon()
+    {
+        // Indicates the state of software control, NOT a measured LED state.
+        bool active = !IsPaused && (testUntil > Environment.TickCount64 || (settings.Enabled && EffectiveMode != 0));
+        if (active == iconActive) return;
+        iconActive = active;
+        Icon = active ? activeIcon : inactiveIcon;
+        tray.Icon = Icon;
+    }
+
+    private void UpdateTestText() => test.Text = testUntil > 0 ? T("Lichttest beenden", "Stop light test") : T("Lichttest starten", "Start light test");
+
+    private void StopTest()
+    {
+        testUntil = 0;
+        UpdateTestText();
+        UpdateIcon();
+        SetStatus(T("Lichttest beendet · Normalbetrieb", "Light test ended · normal operation"));
+    }
+
+    private async Task ToggleTest()
+    {
+        if (testUntil > 0) { StopTest(); return; }
+        if (locked || sleeping || (displayKnown && displayOff)) return;
+        testUntil = Environment.TickCount64 + 60000;
+        UpdateTestText();
+        UpdateIcon();
+        if (!await DeviceCommand(true))
+        {
+            // Keep the failure diagnostic instead of overwriting it.
+            testUntil = 0; UpdateTestText(); UpdateIcon();
+        }
     }
 
     private async Task TickAsync()
@@ -240,11 +297,19 @@ internal sealed class MainWindow : Form
         power.Text = line == PowerLineStatus.Unknown ? T("Stromquelle: unbekannt (Akkuprofil)", "Power: unknown (battery profile)") :
             onAc ? T("Stromquelle: Netzbetrieb", "Power: plugged in") : T("Stromquelle: Akku", "Power: battery");
         int mode = onAc ? settings.Ac : settings.Battery;
-        if (mode != previousMode) { previousMode = mode; finalPulse = false; previousIdle = -1; nextPulse = 0; }
-        if (!settings.Enabled || mode == 0 || locked || sleeping || (settings.PauseDisplay && displayKnown && displayOff))
+        long now = Environment.TickCount64;
+        if (testUntil > 0 && (now >= testUntil || IsPaused || (displayKnown && displayOff))) StopTest();
+        UpdateIcon();
+        if (mode != previousMode) { previousMode = mode; finalPulse = false; previousIdle = -1; if (testUntil == 0) nextPulse = 0; }
+        if (busy || quitting || IsPaused) return;
+        if (testUntil > 0)
+        {
+            if (now >= nextPulse && !await DeviceCommand(true)) { testUntil = 0; UpdateTestText(); UpdateIcon(); }
             return;
-        if (busy || quitting) return;
-        long idle = IdleMilliseconds();
+        }
+        if (!settings.Enabled || mode == 0) return;
+        long idle = settings.IncludeMouse ? IdleMilliseconds() :
+            keyboardTracking && lastKeyboardActivity >= 0 ? now - lastKeyboardActivity : -1;
         if (idle < 0 && mode != -1) return;
         if (previousIdle >= 0 && idle + 300 < previousIdle) finalPulse = false;
         long oldIdle = previousIdle; previousIdle = idle;
@@ -256,10 +321,29 @@ internal sealed class MainWindow : Form
         if (final)
         {
             finalPulse = true;
-            if (Environment.TickCount64 + 500 < nextPulse - 12000) return;
+            if (now + 500 < nextPulse - 12000) return;
             await DeviceCommand(true);
         }
-        else if (regular && Environment.TickCount64 >= nextPulse) await DeviceCommand(true);
+        else if (regular && now >= nextPulse) await DeviceCommand(true);
+    }
+
+    // Keyboard-only mode receives notifications for physical keyboard activity.
+    // Read ONLY the RAWINPUTHEADER, never RAWKEYBOARD or any key code.
+    private void UpdateKeyboardTracking()
+    {
+        if (!IsHandleCreated) return;
+        bool wanted = settings.Enabled && !settings.IncludeMouse;
+        if (wanted == keyboardTracking) return;
+        var devices = new[] { new RawDevice { UsagePage = 1, Usage = 6,
+            Flags = wanted ? 0x100u : 1u, Target = wanted ? Handle : IntPtr.Zero } };
+        if (RegisterRawInputDevices(devices, 1, (uint)Marshal.SizeOf<RawDevice>()))
+        {
+            keyboardTracking = wanted; lastKeyboardActivity = -1;
+        }
+        else if (wanted)
+        {
+            SetStatus(T("Tastaturaktivität nicht verfügbar", "Keyboard activity unavailable") + $" (Win32 {Marshal.GetLastWin32Error()})");
+        }
     }
 
     private static long IdleMilliseconds()
@@ -273,18 +357,31 @@ internal sealed class MainWindow : Form
         base.OnHandleCreated(e);
         powerNotification = RegisterPowerSettingNotification(Handle, ref ConsoleDisplayState, 0);
         WTSRegisterSessionNotification(Handle, 0);
+        UpdateKeyboardTracking();
     }
     protected override void OnHandleDestroyed(EventArgs e)
     {
         if (powerNotification != IntPtr.Zero) { UnregisterPowerSettingNotification(powerNotification); powerNotification = IntPtr.Zero; }
+        if (keyboardTracking)
+        {
+            var devices = new[] { new RawDevice { UsagePage = 1, Usage = 6, Flags = 1u, Target = IntPtr.Zero } };
+            RegisterRawInputDevices(devices, 1, (uint)Marshal.SizeOf<RawDevice>());
+            keyboardTracking = false;
+        }
         WTSUnRegisterSessionNotification(Handle);
         base.OnHandleDestroyed(e);
     }
     protected override void WndProc(ref Message m)
     {
+        if (m.Msg == 0x00FF && keyboardTracking && settings.Enabled && !settings.IncludeMouse && !IsPaused)
+        {
+            uint size = (uint)Marshal.SizeOf<RawHeader>();
+            uint result = GetRawInputData(m.LParam, 0x10000005, out RawHeader header, ref size, size);
+            if (result != uint.MaxValue && header.Type == 1) lastKeyboardActivity = Environment.TickCount64;
+        }
         if (m.Msg == 0x02B1)
         {
-            if (m.WParam.ToInt32() == 7) locked = true;
+            if (m.WParam.ToInt32() == 7) { locked = true; lastKeyboardActivity = -1; }
             if (m.WParam.ToInt32() == 8) { locked = false; nextPulse = 0; }
         }
         if (m.Msg == 0x218)
@@ -301,6 +398,10 @@ internal sealed class MainWindow : Form
         }
         base.WndProc(ref m);
     }
+    [StructLayout(LayoutKind.Sequential)] private struct RawDevice { public ushort UsagePage, Usage; public uint Flags; public IntPtr Target; }
+    [StructLayout(LayoutKind.Sequential)] private struct RawHeader { public uint Type, Size; public IntPtr Device, WParam; }
+    [DllImport("user32.dll", SetLastError=true)] private static extern bool RegisterRawInputDevices([In] RawDevice[] devices, uint count, uint size);
+    [DllImport("user32.dll", SetLastError=true)] private static extern uint GetRawInputData(IntPtr input, uint command, out RawHeader header, ref uint size, uint headerSize);
     [StructLayout(LayoutKind.Sequential)] private struct LastInput { public uint Size, Time; }
     [DllImport("user32.dll")] private static extern bool GetLastInputInfo(ref LastInput info);
     [DllImport("user32.dll")] private static extern IntPtr RegisterPowerSettingNotification(IntPtr window, ref Guid guid, uint flags);
