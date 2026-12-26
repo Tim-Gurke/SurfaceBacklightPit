@@ -8,6 +8,7 @@ internal sealed class MainWindow : Form
 {
     private readonly Settings settings = Settings.Load();
     private readonly bool startHidden;
+    private readonly TableLayoutPanel layout;
     private readonly CheckBox enabled = new(), startup = new(), pauseDisplay = new();
     private readonly ComboBox ac = new(), battery = new(), language = new();
     private readonly Label heading = new(), status = new(), power = new(), acLabel = new(), batteryLabel = new(), languageLabel = new(), hint = new();
@@ -27,17 +28,17 @@ internal sealed class MainWindow : Form
     internal MainWindow(bool startHidden)
     {
         this.startHidden = startHidden;
-        Text = "SurfaceLightPit 0.1.0";
-        Icon = SystemIcons.Information;
+        Text = "SurfaceLightPit 0.1.1";
+        Icon = System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath) ?? SystemIcons.Application;
         Font = new Font("Segoe UI", 10);
         AutoScaleMode = AutoScaleMode.Dpi;
-        ClientSize = new Size(480, 530);
-        MinimumSize = new Size(475, 540);
+        ClientSize = new Size(520, 530);
+        MinimumSize = new Size(420, 400);
         StartPosition = FormStartPosition.CenterScreen;
         BackColor = Color.FromArgb(245, 248, 251);
         ForeColor = Color.FromArgb(27, 38, 53);
 
-        var layout = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(22), ColumnCount = 2, RowCount = 10, AutoScroll = true };
+        layout = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(22), ColumnCount = 2, RowCount = 10, AutoScroll = true };
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 46));
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 54));
         for (int i = 0; i < 10; i++) layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
@@ -54,7 +55,7 @@ internal sealed class MainWindow : Form
         heading.AutoSize = true;
         heading.Text = "SurfaceLightPit";
         Wide(heading, 0);
-        status.AutoSize = false; status.Height = 64; status.Padding = new Padding(10);
+        status.AutoSize = false; status.Height = 76; status.Padding = new Padding(10);
         status.BackColor = Color.FromArgb(226, 238, 248);
         Wide(status, 1);
         power.AutoSize = true; Wide(power, 2);
@@ -76,7 +77,7 @@ internal sealed class MainWindow : Form
         Pair(languageLabel, language, 7);
         language.Items.AddRange(["Deutsch", "English"]);
         language.SelectedIndex = De ? 0 : 1;
-        hint.AutoSize = true; hint.MaximumSize = new Size(420, 0);
+        hint.AutoSize = true; hint.MaximumSize = new Size(475, 0);
         hint.ForeColor = Color.FromArgb(76, 91, 109); Wide(hint, 8);
         var buttons = new FlowLayoutPanel { AutoSize = true, WrapContents = true };
         foreach (var b in new[] { test, scan, hide })
@@ -110,13 +111,14 @@ internal sealed class MainWindow : Form
         {
             if (initializing) return;
             settings.Language = language.SelectedIndex == 0 ? "de" : "en";
-            ApplyLanguage(); SaveAndReset();
+            ApplyLanguage(); SaveAndReset(); FitWindow();
         };
         ApplyLanguage();
         initializing = false;
         timer.Tick += async (_, _) => await TickAsync();
         Shown += async (_, _) =>
         {
+            FitWindow();
             if (startHidden) Hide();
             await DeviceCommand(false);
             timer.Start();
@@ -171,9 +173,32 @@ internal sealed class MainWindow : Form
         try { settings.Save(); } catch (Exception ex) { MessageBox.Show(ex.Message, "SurfaceLightPit"); }
     }
 
+    private void FitWindow()
+    {
+        // The layout is DPI-scaled by WinForms before Shown. Measure using
+        // real pixel sizes instead of a fixed design-time window height.
+        var area = Screen.FromControl(this).WorkingArea;
+        int borderW = Width - ClientSize.Width, borderH = Height - ClientSize.Height;
+        int maxW = Math.Max(1, area.Width - borderW - 20);
+        int maxH = Math.Max(1, area.Height - borderH - 20);
+        int preferredW = Math.Min(maxW, Math.Max(ClientSize.Width, (int)Math.Ceiling(520 * DeviceDpi / 96.0)));
+        ClientSize = new Size(preferredW, Math.Min(ClientSize.Height, maxH));
+        hint.MaximumSize = new Size(Math.Max(100, preferredW - layout.Padding.Horizontal - 12), 0);
+        layout.PerformLayout();
+        int measured = Math.Max(layout.GetPreferredSize(new Size(preferredW, 0)).Height,
+            layout.GetRowHeights().Sum() + layout.Padding.Vertical);
+        ClientSize = new Size(preferredW, Math.Min(maxH, measured + 14));
+        layout.PerformLayout();
+        if (Visible && !area.Contains(Bounds))
+        {
+            Location = new Point(Math.Max(area.Left, Math.Min(Left, area.Right - Width)),
+                                 Math.Max(area.Top, Math.Min(Top, area.Bottom - Height)));
+        }
+    }
+
     private void ShowWindow()
     {
-        Show(); WindowState = FormWindowState.Normal; Activate();
+        Show(); WindowState = FormWindowState.Normal; FitWindow(); Activate();
     }
 
     private void SetStatus(string text)

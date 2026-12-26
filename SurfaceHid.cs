@@ -37,7 +37,7 @@ internal static class SurfaceHid
                 if (path == null || !path.Contains("vid_045e&pid_09c0&col0a#", StringComparison.OrdinalIgnoreCase)) continue;
                 using var handle = CreateFile(path, send ? 0xC0000000u : 0u, 3, IntPtr.Zero, 3, 0, IntPtr.Zero);
                 if (handle.IsInvalid) { failure = new(false, "CreateFile", Marshal.GetLastWin32Error()); continue; }
-                if (!Compatible(handle)) { failure = new(false, "Unexpected HID descriptor"); continue; }
+                if (!Compatible(handle, out string diagnostic)) { failure = new(false, diagnostic); continue; }
                 if (!send) return new(true, "045E:09C0 / FF05:0050");
                 byte[] report = new byte[61];
                 report[0] = 0x24;
@@ -53,29 +53,42 @@ internal static class SurfaceHid
         finally { SetupDiDestroyDeviceInfoList(set); }
     }
 
-    private static bool Compatible(SafeFileHandle h)
+    private static bool Compatible(SafeFileHandle h, out string diagnostic)
     {
+        diagnostic = "HidD_GetPreparsedData";
         if (!HidD_GetPreparsedData(h, out IntPtr p)) return false;
         IntPtr caps = Marshal.AllocHGlobal(64);
         try
         {
-            if (HidP_GetCaps(p, caps) != HidSuccess ||
-                (ushort)Marshal.ReadInt16(caps, 0) != 0x50 ||
-                (ushort)Marshal.ReadInt16(caps, 2) != 0xFF05 ||
-                Marshal.ReadInt16(caps, 8) != 61) return false;
+            int capStatus = HidP_GetCaps(p, caps);
+            if (capStatus != HidSuccess) { diagnostic = $"HidP_GetCaps 0x{capStatus:X8}"; return false; }
+            ushort length = (ushort)Marshal.ReadInt16(caps, 8);
             ushort count = (ushort)Marshal.ReadInt16(caps, 60);
-            if (count == 0 || count > 256) return false;
+            diagnostic = $"HID: {(ushort)Marshal.ReadInt16(caps, 2):X4}:{(ushort)Marshal.ReadInt16(caps, 0):X4}, bytes={length}, values={count}";
+            if (length != 61 || count == 0 || count > 256) return false;
+
+            // Match the exact feature fields observed in the successful read-only
+            // PowerShell probe, not the descriptor's optional range representation.
             IntPtr values = Marshal.AllocHGlobal(count * 72);
             try
             {
-                if (HidP_GetValueCaps(2, values, ref count, p) != HidSuccess) return false;
+                int valueStatus = HidP_GetValueCaps(2, values, ref count, p);
+                if (valueStatus != HidSuccess) { diagnostic += $" / GetValueCaps 0x{valueStatus:X8}"; return false; }
                 for (int i = 0; i < count; i++)
                 {
                     IntPtr v = IntPtr.Add(values, i * 72);
-                    if ((ushort)Marshal.ReadInt16(v, 0) == 0xFF05 &&
-                        Marshal.ReadByte(v, 2) == 0x24 && Marshal.ReadByte(v, 12) == 0 &&
-                        Marshal.ReadInt16(v, 56) == 0x86 && Marshal.ReadInt16(v, 18) == 32 &&
-                        Marshal.ReadInt16(v, 20) == 1) return true;
+                    ushort page = (ushort)Marshal.ReadInt16(v, 0);
+                    byte id = Marshal.ReadByte(v, 2);
+                    if (page != 0xFF05 || id != 0x24) continue;
+                    ushort usage = (ushort)Marshal.ReadInt16(v, 56);
+                    ushort bits = (ushort)Marshal.ReadInt16(v, 18);
+                    ushort reportCount = (ushort)Marshal.ReadInt16(v, 20);
+                    bool isRange = Marshal.ReadByte(v, 12) != 0;
+                    diagnostic += $" / 24:{usage:X4}, {bits}x{reportCount}, range={isRange}";
+                    // Range.UsageMin and NotRange.Usage occupy the same field.
+                    // Even when the descriptor encodes it as a range, require
+                    // the observed usage, size and single value.
+                    if (usage == 0x86 && bits == 32 && reportCount == 1) return true;
                 }
                 return false;
             }

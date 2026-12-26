@@ -13,7 +13,7 @@ SurfaceLightPit is a small, free, open-source Windows tray utility for the Surfa
 - No telemetry, simulated keypresses, driver installation or firmware changes.
 - The utility is disabled by default; enable it after the light test. Closing the window hides it in the tray. Choose Exit to stop it.
 
-**Compatibility:** The HID command was verified in PowerShell on a Surface Pro (2017 / Surface Pro 5) Type Cover, USB VID:PID 045E:09C0. Version 0.1.0 is a prerelease; the full Windows app and other models still need physical testing. Unknown devices are deliberately rejected. Windows x64 build targets current Windows 11; older Windows 10 versions are not yet tested.
+**Compatibility:** The HID command was verified in PowerShell on a Surface Pro (2017 / Surface Pro 5) Type Cover, USB VID:PID 045E:09C0. Version 0.1.1 is a prerelease; the full Windows app and other models still need physical testing. Unknown devices are deliberately rejected. Windows x64 build targets current Windows 11; older Windows 10 versions are not yet tested.
 
 ### Download and test
 
@@ -98,6 +98,11 @@ The application currently offers English and German; the additional phrases desc
 The tested Microsoft Type Cover exposes a HID collection with usage page FF05, usage 0050 and feature report 24 (usage 0086, payload FF 00 FF 01). The application validates the known device ID and report descriptor, then uses the Windows HID API. It does not write arbitrary reports. It refreshes every 15 seconds while allowed; finite profiles account for the observed hardware grace period. Settings are local in %LOCALAPPDATA%/SurfaceLightPit; the optional autostart uses a per-user Startup shortcut. No keyboard content is recorded.
 
 The enable command was also independently documented by the [Linux Surface project](https://github.com/linux-surface/kernel/pull/69/files). The Windows implementation here is independent. See Microsoft's [HidD_SetFeature API](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/hidsdi/nf-hidsdi-hidd_setfeature).
+
+## Changelog / Änderungen
+
+- 0.1.1: HID descriptor detection now matches the tested feature fields; detailed mismatch diagnostics, custom backlit-keyboard icon, and DPI-aware window sizing. Physical verification pending.
+- 0.1.0: Initial portable test version.
 
 ## Build from source
 

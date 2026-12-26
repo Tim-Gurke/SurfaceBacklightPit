@@ -6,7 +6,8 @@
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <Version>0.1.0</Version>
+    <Version>0.1.1</Version>
+    <ApplicationIcon>SurfaceLightPit.ico</ApplicationIcon>
     <AssemblyName>SurfaceLightPit</AssemblyName>
     <Product>SurfaceLightPit</Product>
     <Description>Surface Type Cover keyboard backlight timeout utility</Description>
