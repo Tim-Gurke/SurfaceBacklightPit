@@ -31,6 +31,58 @@ Bei Microsoft Surface Pro und Type Cover erlischt die Tastaturbeleuchtung nach k
 
 **Status:** Experimentell, zunächst für das getestete Type Cover am Surface Pro 5 (2017). Die Zeiten sind Näherungswerte, da das Cover nach dem letzten HID-Befehl selbst abschaltet (im Versuch ca. 20 Sekunden). Auch Maus- und Touch-Aktivität zählen zur Windows-Inaktivitätszeit. Die Einstellung der Helligkeit erfolgt weiterhin am Type Cover. Eine manuell deaktivierte Beleuchtung kann beim aktiven Workaround wieder eingeschaltet werden; in diesem Fall die Steuerung pausieren.
 
+## FAQ – Frequently asked questions
+
+**Do I need to install SurfaceLightPit?**  
+No. Download the Windows x64 ZIP from the [latest successful GitHub Actions build](https://github.com/Tim-Gurke/SurfaceLightPit/actions), extract it completely to a permanent folder such as `C:\Tools\SurfaceLightPit\`, and launch `SurfaceLightPit.exe`. No installer and no separate .NET runtime installation are required; the runtime is bundled. Scan the executable with your antivirus before running it.
+
+**Do I need administrator rights?**  
+Try launching normally first. If the HID access is denied (Win32 error 5), close the program via the tray menu and test once using Run as administrator. Automatic startup does not elevate privileges. Whether standard-user access works on every system has not yet been verified.
+
+**How do I enable or stop it?**  
+Click Test light when the backlight is dark. Then enable backlight control and set the plugged-in and battery profiles. The window's X button hides it in the tray. Choose Pause to stop sending commands, or Exit to quit completely. The keyboard then returns to its normal timeout; the light need not go out immediately.
+
+**Does it start automatically with Windows?**  
+Only if you enable Start with Windows. A shortcut is created in the current user's Startup folder; no service or registry startup entry is created. Keep the executable at the same path. If you move it, disable and re-enable autostart from the new location.
+
+**Where are my settings stored?**  
+Locally in `%LOCALAPPDATA%\SurfaceLightPit\settings.json`. The app has no cloud account, telemetry or network access implemented. It only measures how long the session has been idle; it does not record typed keys or text.
+
+**How do I update or uninstall it?**  
+For updates, exit the running program and replace the old EXE with the new one at the same path. Settings remain. To uninstall, disable autostart, exit via the tray, delete the extracted program folder and optionally delete `%LOCALAPPDATA%\SurfaceLightPit\` to remove settings. If autostart was left enabled, remove the SurfaceLightPit shortcut from the folder opened by `shell:startup`.
+
+**Is it safe, and has it been independently audited?**  
+The source contains no firmware flashing, custom drivers, key logging or intentional network connections. The build is unsigned and has not yet received an independent security audit. An antivirus scan is recommended. Do not bypass an antivirus detection; report it and investigate first.
+
+**Does it change the real keyboard timeout?**  
+No. The verified HID command refreshes the backlight; the hardware's own timeout remains intact. Finite times are approximate. Always-on operation can increase battery use. The original brightness keys remain in use.
+
+## FAQ – Häufig gestellte Fragen
+
+**Muss SurfaceLightPit installiert werden?**  
+Nein. Die Windows-x64-ZIP aus dem [letzten erfolgreichen GitHub-Actions-Build](https://github.com/Tim-Gurke/SurfaceLightPit/actions) vollständig in einen festen Ordner entpacken, beispielsweise `C:\Tools\SurfaceLightPit\`. Danach `SurfaceLightPit.exe` starten. Ein Installer oder eine separate .NET-Installation sind nicht erforderlich; die Laufzeitumgebung ist enthalten. Die EXE vor dem Start mit einem Virenscanner prüfen.
+
+**Benötige ich Administratorrechte?**  
+Zunächst normal starten. Bei verweigertem HID-Zugriff (Win32-Fehler 5) das Programm über das Infobereich-Menü beenden und testweise als Administrator starten. Der Autostart erhöht die Rechte nicht automatisch. Der Zugriff ohne Administratorrechte ist noch nicht auf allen Systemen bestätigt.
+
+**Wie aktiviere und beende ich die Beleuchtungssteuerung?**  
+Bei dunkler Tastatur zunächst Lichttest anklicken. Danach die Beleuchtungssteuerung aktivieren und Netz- sowie Akkuprofil einstellen. Das X schließt nur das Fenster; das Programm bleibt im Infobereich aktiv. Über Pausieren werden keine weiteren Befehle gesendet, über Beenden wird das Programm vollständig geschlossen. Danach greift die normale Abschaltzeit des Type Covers wieder.
+
+**Startet das Programm automatisch mit Windows?**  
+Nur wenn Mit Windows starten aktiviert wird. Das Programm legt eine Verknüpfung im persönlichen Windows-Autostartordner an, ohne einen Dienst oder Registry-Autostart-Eintrag zu erstellen. Die EXE sollte deshalb an ihrem festen Speicherort bleiben. Nach einem Umzug Autostart am neuen Speicherort aus- und wieder einschalten.
+
+**Wo werden meine Einstellungen gespeichert?**  
+Lokal unter `%LOCALAPPDATA%\SurfaceLightPit\settings.json`. Im Programm sind weder Cloudkonto noch Telemetrie oder Internetverbindungen implementiert. Es wird nur die Dauer der Inaktivität abgefragt, nicht der Inhalt von Tastatureingaben.
+
+**Wie aktualisiere oder deinstalliere ich SurfaceLightPit?**  
+Für Updates die laufende Anwendung vollständig beenden und die alte EXE am selben Ort durch die neue ersetzen. Die Einstellungen bleiben erhalten. Zur Deinstallation Autostart deaktivieren, über den Infobereich beenden und den Programmordner löschen. Optional auch `%LOCALAPPDATA%\SurfaceLightPit\` löschen. Falls Autostart versehentlich aktiv geblieben ist: `shell:startup` über Windows+R öffnen und die SurfaceLightPit-Verknüpfung entfernen.
+
+**Ist das Programm sicher und unabhängig geprüft?**  
+Der Quellcode enthält keine Firmware-Updates, eigenen Treiber, Tastaturaufzeichnung oder beabsichtigten Netzwerkverbindungen. Die EXE ist noch nicht signiert und eine unabhängige Sicherheitsprüfung steht aus. Eine Virenprüfung wird empfohlen. Meldungen des Virenschutzes nicht einfach übergehen, sondern zunächst untersuchen.
+
+**Wird die eigentliche Abschaltzeit der Tastatur geändert?**  
+Nein. Der bestätigte HID-Befehl hält die Beleuchtung aktiv; der interne Timer bleibt unverändert. Die Zeitwerte sind ungefähr. Dauerbeleuchtung kann den Akku zusätzlich belasten. Die vorhandenen Helligkeitstasten bleiben nutzbar.
+
 ## Find this project / Problem descriptions in other languages
 
 - English: Surface Pro keyboard backlight turns off too quickly; Type Cover backlight timeout; keep Surface keyboard light always on.
