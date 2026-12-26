@@ -1,0 +1,106 @@
+using System.Runtime.InteropServices;
+using Microsoft.Win32.SafeHandles;
+
+namespace SurfaceLightPit;
+
+internal static class SurfaceHid
+{
+    private const int HidSuccess = 0x110000;
+    private static readonly Guid HidGuid = new("4d1e55b2-f16f-11cf-88cb-001111000030");
+    internal record Result(bool Ok, string Detail, int Error = 0);
+
+    // Only the VID/PID and report layout verified on the Surface Pro (2017).
+    // No registry writes, firmware updates, or arbitrary HID commands.
+    internal static Result Pulse(bool send)
+    {
+        Guid guid = HidGuid;
+        IntPtr set = SetupDiGetClassDevs(ref guid, IntPtr.Zero, IntPtr.Zero, 0x12);
+        if (set == new IntPtr(-1)) return new(false, "SetupAPI", Marshal.GetLastWin32Error());
+        try
+        {
+            Result failure = new(false, "045E:09C0 not found");
+            for (uint index = 0; ; index++)
+            {
+                var data = new InterfaceData { Size = Marshal.SizeOf<InterfaceData>() };
+                if (!SetupDiEnumDeviceInterfaces(set, IntPtr.Zero, ref guid, index, ref data)) break;
+                SetupDiGetDeviceInterfaceDetail(set, ref data, IntPtr.Zero, 0, out uint size, IntPtr.Zero);
+                if (size < 8 || size > 65536) continue;
+                IntPtr detail = Marshal.AllocHGlobal((int)size);
+                string? path = null;
+                try
+                {
+                    Marshal.WriteInt32(detail, IntPtr.Size == 8 ? 8 : 6);
+                    if (SetupDiGetDeviceInterfaceDetail(set, ref data, detail, size, out _, IntPtr.Zero))
+                        path = Marshal.PtrToStringUni(IntPtr.Add(detail, 4));
+                }
+                finally { Marshal.FreeHGlobal(detail); }
+                if (path == null || !path.Contains("vid_045e&pid_09c0&col0a#", StringComparison.OrdinalIgnoreCase)) continue;
+                using var handle = CreateFile(path, send ? 0xC0000000u : 0u, 3, IntPtr.Zero, 3, 0, IntPtr.Zero);
+                if (handle.IsInvalid) { failure = new(false, "CreateFile", Marshal.GetLastWin32Error()); continue; }
+                if (!Compatible(handle)) { failure = new(false, "Unexpected HID descriptor"); continue; }
+                if (!send) return new(true, "045E:09C0 / FF05:0050");
+                byte[] report = new byte[61];
+                report[0] = 0x24;
+                report[1] = 0xFF;
+                report[2] = 0x00;
+                report[3] = 0xFF;
+                report[4] = 0x01;
+                if (HidD_SetFeature(handle, report, report.Length)) return new(true, "045E:09C0 / 24");
+                failure = new(false, "HidD_SetFeature", Marshal.GetLastWin32Error());
+            }
+            return failure;
+        }
+        finally { SetupDiDestroyDeviceInfoList(set); }
+    }
+
+    private static bool Compatible(SafeFileHandle h)
+    {
+        if (!HidD_GetPreparsedData(h, out IntPtr p)) return false;
+        IntPtr caps = Marshal.AllocHGlobal(64);
+        try
+        {
+            if (HidP_GetCaps(p, caps) != HidSuccess ||
+                (ushort)Marshal.ReadInt16(caps, 0) != 0x50 ||
+                (ushort)Marshal.ReadInt16(caps, 2) != 0xFF05 ||
+                Marshal.ReadInt16(caps, 8) != 61) return false;
+            ushort count = (ushort)Marshal.ReadInt16(caps, 60);
+            if (count == 0 || count > 256) return false;
+            IntPtr values = Marshal.AllocHGlobal(count * 72);
+            try
+            {
+                if (HidP_GetValueCaps(2, values, ref count, p) != HidSuccess) return false;
+                for (int i = 0; i < count; i++)
+                {
+                    IntPtr v = IntPtr.Add(values, i * 72);
+                    if ((ushort)Marshal.ReadInt16(v, 0) == 0xFF05 &&
+                        Marshal.ReadByte(v, 2) == 0x24 && Marshal.ReadByte(v, 12) == 0 &&
+                        Marshal.ReadInt16(v, 56) == 0x86 && Marshal.ReadInt16(v, 18) == 32 &&
+                        Marshal.ReadInt16(v, 20) == 1) return true;
+                }
+                return false;
+            }
+            finally { Marshal.FreeHGlobal(values); }
+        }
+        finally { Marshal.FreeHGlobal(caps); HidD_FreePreparsedData(p); }
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct InterfaceData { public int Size; public Guid Guid; public int Flags; public IntPtr Reserved; }
+    [DllImport("setupapi.dll", EntryPoint="SetupDiGetClassDevsW", SetLastError=true)]
+    private static extern IntPtr SetupDiGetClassDevs(ref Guid guid, IntPtr enumerator, IntPtr parent, uint flags);
+    [DllImport("setupapi.dll", SetLastError=true)]
+    private static extern bool SetupDiEnumDeviceInterfaces(IntPtr set, IntPtr dev, ref Guid guid, uint index, ref InterfaceData data);
+    [DllImport("setupapi.dll", EntryPoint="SetupDiGetDeviceInterfaceDetailW", SetLastError=true)]
+    private static extern bool SetupDiGetDeviceInterfaceDetail(IntPtr set, ref InterfaceData data, IntPtr detail, uint size, out uint needed, IntPtr device);
+    [DllImport("setupapi.dll")] private static extern bool SetupDiDestroyDeviceInfoList(IntPtr set);
+    [DllImport("kernel32.dll", EntryPoint="CreateFileW", CharSet=CharSet.Unicode, SetLastError=true)]
+    private static extern SafeFileHandle CreateFile(string path, uint access, uint share, IntPtr security, uint creation, uint flags, IntPtr template);
+    [DllImport("hid.dll")] [return: MarshalAs(UnmanagedType.U1)]
+    private static extern bool HidD_GetPreparsedData(SafeFileHandle h, out IntPtr p);
+    [DllImport("hid.dll")] [return: MarshalAs(UnmanagedType.U1)]
+    private static extern bool HidD_FreePreparsedData(IntPtr p);
+    [DllImport("hid.dll")] private static extern int HidP_GetCaps(IntPtr p, IntPtr caps);
+    [DllImport("hid.dll")] private static extern int HidP_GetValueCaps(int type, IntPtr values, ref ushort count, IntPtr p);
+    [DllImport("hid.dll", SetLastError=true)] [return: MarshalAs(UnmanagedType.U1)]
+    private static extern bool HidD_SetFeature(SafeFileHandle h, [In] byte[] b, int n);
+}
