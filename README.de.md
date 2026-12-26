@@ -8,9 +8,17 @@
 
 Kostenloses, quelloffenes Windows-Tool für das Type Cover am Surface Pro. Ein bestätigter HID-Befehl verlängert die Beleuchtung, ohne den internen Timer zu verändern.
 
-[Testversion herunterladen](https://github.com/Tim-Gurke/SurfaceBacklightPit/actions) · [Einrichtung](#einrichtung-portabel-ohne-installation) · [FAQ](#faq)
+[Downloads / Releases](https://github.com/Tim-Gurke/SurfaceBacklightPit/releases) · [Einrichtung](#einrichtung-portabel-ohne-installation) · [Taskleistensymbol](#symbol-dauerhaft-im-infobereich-anzeigen) · [Sicherheit](#sicherheit-und-überprüfung) · [FAQ](#faq)
 
-> Version 1.1.0: Kandidat für die erste stabile Veröffentlichung; öffentliche Freigabe und Scannergebnisse stehen noch aus. Version 1.0.0-rc.1 wurde nach einem Windows-Absturz zurückgezogen; die Ursache ist noch nicht bestätigt.
+> Version 1.1.0: am Surface Pro 5 des Entwicklers getestet. Die Links zum exakten Build und zu den Prüfberichten stehen unter Sicherheit und Überprüfung. Version 1.0.0-rc.1 wurde nach einem Windows-Absturz zurückgezogen; die Ursache ist noch nicht bestätigt.
+
+## Screenshots
+
+| Helle Darstellung | Dunkle Darstellung |
+| --- | --- |
+| <img src="docs/images/app-de.webp" width="370" alt="SurfaceBacklightPit 1.1.0 im Hellmodus" /> | <img src="docs/images/app-de-dark.webp" width="370" alt="SurfaceBacklightPit 1.1.0 im Dunkelmodus" /> |
+
+Version 1.1.0, deutsche Oberfläche; in beiden Beispielen ist die Steuerung deaktiviert.
 
 ## Funktionen
 
@@ -24,18 +32,20 @@ Kostenloses, quelloffenes Windows-Tool für das Type Cover am Surface Pro. Ein b
 
 Das Symbol ist weiß und zeigt bei aktiver Steuerung oder Lichttest gelbe Strahlen. Es misst nicht den tatsächlichen LED-Zustand.
 
-**Kompatibilität:** HID-Befehl und Anwendung am Surface Pro 5 (2017) mit Type Cover USB VID:PID 045E:09C0 praktisch bestätigt. HID-Steuerung, sämtliche Energieprofile einschließlich Windows-Energiesparmodus, inklusive Akkugrenze und Wechsel zum Netzbetrieb, Einstellungswiederherstellung, Autostart sowie Darstellung wurden bis einschließlich 1.0.4 am Surface des Entwicklers bestätigt. 1.1.0 übernimmt diese Funktionen unverändert. Andere Modelle müssen noch praktisch getestet werden. Unbekannte Geräte werden abgewiesen. Windows x64; Windows 10 bislang nicht getestet.
+**Kompatibilität:** HID-Befehl und Anwendung am Surface Pro 5 (2017) mit Type Cover USB VID:PID 045E:09C0 praktisch bestätigt. HID-Steuerung, sämtliche Energieprofile einschließlich Windows-Energiesparmodus, inklusive Akkugrenze und Wechsel zum Netzbetrieb, Einstellungswiederherstellung, Autostart sowie Darstellung wurden bis einschließlich 1.0.4 am Surface des Entwicklers bestätigt. 1.1.0 übernimmt diese Funktionen unverändert und wurde vom Entwickler praktisch getestet. Andere Modelle müssen noch praktisch getestet werden. Unbekannte Geräte werden abgewiesen. Windows x64; Windows 10 bislang nicht getestet.
 
 ## Einrichtung (portabel, ohne Installation)
 
-1. Die Windows-x64-ZIP aus dem [letzten erfolgreichen Actions-Build](https://github.com/Tim-Gurke/SurfaceBacklightPit/actions) herunterladen. Eine stabile Version ist noch nicht veröffentlicht.
+1. Die Windows-x64-ZIP aus den [GitHub-Releases](https://github.com/Tim-Gurke/SurfaceBacklightPit/releases) herunterladen. Der exakte geprüfte Build ist unter Sicherheit und Überprüfung verlinkt.
 2. Die ZIP vollständig in einen festen Ordner entpacken, etwa `C:\Tools\SurfaceBacklightPit`.
 3. Die SHA-256-Prüfsumme mit `SHA256SUMS.txt` aus dem offiziellen Build abgleichen: in PowerShell `Get-FileHash .\SurfaceBacklightPit-1.1.0.exe -Algorithm SHA256` ausführen. Die Datei mit dem Virenschutz prüfen. Eine übereinstimmende Prüfsumme bestätigt die Integrität, nicht die Unbedenklichkeit.
 4. EXE normal starten. Microsoft Defender SmartScreen kann bei einer unbekannten Anwendung folgende Warnung anzeigen. Nur fortfahren, wenn Quelle und Datei überprüft sind, du ihnen vertraust und der Virenschutz keine Bedrohung meldet. Schadsoftwaremeldungen oder Administratorrichtlinien nicht umgehen.
 
 <img src="docs/images/smartscreen-1.webp" width="480" alt="SmartScreen: Weitere Informationen" />
 
-Über **Weitere Informationen** werden Dateiname und Herausgeber angezeigt.
+Auf **Weitere Informationen** klicken. Dadurch werden der Dateiname und der Herausgeber angezeigt. Da die EXE nicht digital signiert ist, kann dort trotz der Dateimetadaten Tim-Gurke „Unbekannter Herausgeber“ stehen.
+
+<img src="docs/images/smartscreen-2.webp" width="480" alt="Geöffnete SmartScreen-Details für Version 1.1.0 mit unbekanntem Herausgeber und Trotzdem ausführen" />
 
 Bei einem geprüften, vertrauenswürdigen Download bietet der Dialog gegebenenfalls **Trotzdem ausführen** an. Das startet das portable Programm, es installiert nichts. Falls die Meldung keine normale Fortsetzung zulässt, abbrechen und den Schutz nicht deaktivieren. [Microsoft erklärt SmartScreen hier](https://learn.microsoft.com/de-de/windows/apps/package-and-deploy/smartscreen-reputation).
 
@@ -46,12 +56,17 @@ Bei einem geprüften, vertrauenswürdigen Download bietet der Dialog gegebenenfa
 
 <img src="docs/images/tray.webp" width="290" alt="SurfaceBacklightPit-Tastatursymbol mit gelben Strahlen im Windows-11-Infobereich" />
 
-Den Pfeil nach oben im Infobereich anklicken und das Tastatursymbol per Maus zu den sichtbaren Symbolen neben der Uhr ziehen. Alternativ: Einstellungen → Personalisierung → Taskleiste → Andere Taskleistensymbole (bzw. Symbole in der Taskleistenecke, je nach Windows-Version) und SurfaceBacklightPit einschalten. Das Programm muss dafür laufen. Das Bild zeigt das unveränderte Symbol; ein aktuelles Programmfenster-Bild folgt nach Überprüfung des Release-Kandidaten.
+1. SurfaceBacklightPit starten und auf **Minimieren** klicken (oder das Fenster über X schließen).
+2. Unten rechts neben der Uhr den kleinen Pfeil (^) anklicken, um ausgeblendete Symbole einzublenden.
+3. Das Tastatursymbol mit gedrückter linker Maustaste aus diesem Bereich neben die sichtbaren Symbole wie Akku oder WLAN ziehen.
+4. Per Doppelklick auf das Symbol die Einstellungen öffnen, per Rechtsklick das Menü zum Pausieren und Beenden aufrufen.
+
+Alternativ: **Einstellungen → Personalisierung → Taskleiste → Andere Taskleistensymbole** öffnen (Bezeichnung je nach Windows-Version) und SurfaceBacklightPit einschalten. Das Programm muss dafür laufen. Mit **Mit Windows starten (Infobereich)** steht es auch nach der Anmeldung wieder zur Verfügung.
 
 ## FAQ
 
 **Muss SurfaceBacklightPit installiert werden?**  
-Nein. Die Windows-x64-ZIP aus dem [letzten erfolgreichen GitHub-Actions-Build](https://github.com/Tim-Gurke/SurfaceBacklightPit/actions) vollständig in einen festen Ordner entpacken, beispielsweise `C:\Tools\SurfaceBacklightPit\`. Danach `SurfaceBacklightPit-1.1.0.exe` starten. Ein Installer oder eine separate .NET-Installation sind nicht erforderlich; die Laufzeitumgebung ist enthalten. Die EXE vor dem Start mit einem Virenscanner prüfen.
+Nein. Die Windows-x64-ZIP aus den [GitHub-Releases](https://github.com/Tim-Gurke/SurfaceBacklightPit/releases) vollständig in einen festen Ordner entpacken, beispielsweise `C:\Tools\SurfaceBacklightPit\`. Danach `SurfaceBacklightPit-1.1.0.exe` starten. Ein Installer oder eine separate .NET-Installation sind nicht erforderlich; die Laufzeitumgebung ist enthalten. Die EXE vor dem Start mit einem Virenscanner prüfen.
 
 **Benötige ich Administratorrechte?**  
 Zunächst normal starten. Bei verweigertem HID-Zugriff (Win32-Fehler 5) das Programm über das Infobereich-Menü beenden und testweise als Administrator starten. Der Autostart erhöht die Rechte nicht automatisch. Der Zugriff ohne Administratorrechte ist noch nicht auf allen Systemen bestätigt.
@@ -92,7 +107,21 @@ Der Befehl ist auch im [Linux-Surface-Projekt](https://github.com/linux-surface/
 
 ## Sicherheit und Überprüfung
 
-Die finale ZIP und EXE werden vor der öffentlichen Freigabe überprüft. Die SHA-256-Prüfsumme der EXE steht in `SHA256SUMS.txt`. Scannergebnis-Links, ZIP-Prüfsumme und Prüfdatum werden nach der Überprüfung ergänzt. Die veröffentlichten Dateien müssen den geprüften Prüfsummen entsprechen. Ein unauffälliges Scannergebnis ist keine Sicherheitsgarantie.
+Der Entwickler hat am 26. Dezember 2026 die folgenden VirusTotal-Dateiberichte bereitgestellt. Ihre SHA-256-Kennungen stimmen mit der EXE aus dem 1.1.0-Build und dem originalen GitHub-Actions-ZIP überein. Aktuelle Erkennungsergebnisse sind in den verlinkten Berichten einzusehen. Eine Virenprüfung ist weder eine unabhängige Sicherheitsprüfung noch eine Sicherheitsgarantie.
+
+| Datei | Prüfbericht |
+| --- | --- |
+| `SurfaceBacklightPit-1.1.0.exe` | [VirusTotal](https://www.virustotal.com/gui/file/c6030b8b38d845d70fe0c8376c5fe34d7259ffe559256fc81d90bc45ae9faffb) |
+| `SurfaceBacklightPit-1.1.0-win-x64.zip` | [VirusTotal](https://www.virustotal.com/gui/file/cf8c0a7e607478f01299306a51e4aecb221bc49284503e63091269f257e5e5e3) |
+
+SHA-256-Prüfsummen:
+
+```text
+c6030b8b38d845d70fe0c8376c5fe34d7259ffe559256fc81d90bc45ae9faffb  SurfaceBacklightPit-1.1.0.exe
+cf8c0a7e607478f01299306a51e4aecb221bc49284503e63091269f257e5e5e3  SurfaceBacklightPit-1.1.0-win-x64.zip
+```
+
+[Originaler GitHub-Actions-Build](https://github.com/Tim-Gurke/SurfaceBacklightPit/actions/runs/51949467983). Das Release-Archiv muss genau dieser ZIP entsprechen, ohne erneuten Build oder erneutes Packen. Vor dem Ausführen ZIP und EXE auf übereinstimmende Prüfsummen prüfen.
 
 ## Selbst kompilieren
 

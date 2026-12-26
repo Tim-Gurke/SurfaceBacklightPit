@@ -8,9 +8,17 @@
 
 Free, open-source Windows tray utility for the Surface Pro keyboard backlight timeout problem. It sends a verified HID keep-alive command without changing the hardware timer.
 
-[Download test build](https://github.com/Tim-Gurke/SurfaceBacklightPit/actions) · [Setup](#setup-portable-no-installer) · [FAQ](#faq)
+[Downloads / Releases](https://github.com/Tim-Gurke/SurfaceBacklightPit/releases) · [Setup](#setup-portable-no-installer) · [Tray icon](#show-the-tray-icon-permanently) · [Security](#security--verification) · [FAQ](#faq)
 
-> Version 1.1.0: first stable release candidate; public release and security scan reports pending. The previous 1.0.0-rc.1 is withdrawn from testing after a Windows crash; cause not confirmed.
+> Version 1.1.0: tested on the developer's Surface Pro 5. See the verification section for the exact build and scan report links. The previous 1.0.0-rc.1 is withdrawn from testing after a Windows crash; cause not confirmed.
+
+## Screenshots
+
+| Light appearance | Dark appearance |
+| --- | --- |
+| <img src="docs/images/app-de.webp" width="370" alt="SurfaceBacklightPit 1.1.0 in light mode" /> | <img src="docs/images/app-de-dark.webp" width="370" alt="SurfaceBacklightPit 1.1.0 in dark mode" /> |
+
+Version 1.1.0, German interface; control disabled in both examples.
 
 ## Features
 
@@ -24,18 +32,20 @@ Free, open-source Windows tray utility for the Surface Pro keyboard backlight ti
 
 The tray icon is white with amber rays when control or the light test is active. It does not measure the actual LED state.
 
-**Compatibility:** HID command and app verified by the developer on Surface Pro (2017 / Surface Pro 5) with Type Cover USB VID:PID 045E:09C0. The developer confirmed HID control, the power profiles (including Windows energy saver, inclusive low-battery threshold and the transition to AC), settings restoration, autostart and appearance through 1.0.4 on the tested Surface. Version 1.1.0 uses the same functionality; other models still require testing. Unknown devices are rejected. Windows x64; Windows 10 not yet tested.
+**Compatibility:** HID command and app verified by the developer on Surface Pro (2017 / Surface Pro 5) with Type Cover USB VID:PID 045E:09C0. The developer confirmed HID control, the power profiles (including Windows energy saver, inclusive low-battery threshold and the transition to AC), settings restoration, autostart and appearance through 1.0.4 on the tested Surface. Version 1.1.0 uses the same functionality and has been tested by the developer; other models still require testing. Unknown devices are rejected. Windows x64; Windows 10 not yet tested.
 
 ## Setup (portable, no installer)
 
-1. Download the Windows x64 ZIP from the [latest successful Actions build](https://github.com/Tim-Gurke/SurfaceBacklightPit/actions) while testing. A stable release is not published yet.
+1. Download the Windows x64 ZIP from [GitHub Releases](https://github.com/Tim-Gurke/SurfaceBacklightPit/releases). For the exact verified build, see the security section.
 2. Extract the entire ZIP into a permanent folder, e.g. `C:\Tools\SurfaceBacklightPit`.
 3. Check the SHA-256 hash against `SHA256SUMS.txt` from the official build using PowerShell: `Get-FileHash .\SurfaceBacklightPit-1.1.0.exe -Algorithm SHA256`. Scan the file with your antivirus. A matching hash checks integrity, not safety.
 4. Open the executable normally. If Microsoft Defender SmartScreen identifies an unrecognized app, it may show the following warning (German Windows shown). Only proceed if you have verified the source, trust the file and your security scan is clear. Never ignore a malware detection or circumvent administrator policy.
 
 <img src="docs/images/smartscreen-1.webp" width="480" alt="SmartScreen: More info" />
 
-The **More info** link displays executable and publisher details.
+Select **More info** to display the executable name and publisher details. The current executable is unsigned, so the publisher may show as Unknown publisher despite the Tim-Gurke file metadata.
+
+<img src="docs/images/smartscreen-2.webp" width="480" alt="Expanded SmartScreen details for version 1.1.0, showing Unknown publisher and Run anyway" />
 
 The dialog may offer **Run anyway** for a verified, trusted download. This starts the portable program; it does not install it. If the warning cannot be dismissed normally, stop rather than disabling protection. See [Microsoft's explanation of SmartScreen reputation](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation).
 
@@ -46,12 +56,17 @@ The dialog may offer **Run anyway** for a verified, trusted download. This start
 
 <img src="docs/images/tray.webp" width="290" alt="SurfaceBacklightPit keyboard icon with amber rays in the Windows 11 tray" />
 
-Click the upward arrow in the notification area to show hidden icons, then drag the keyboard icon to the visible tray near the clock. Alternatively open Settings → Personalization → Taskbar → Other system tray icons and switch on SurfaceBacklightPit (the label may vary with Windows version). The application must be running to appear. The screenshot shows the unchanged tray icon; a current application-window screenshot will be added after the release candidate is verified.
+1. Start SurfaceBacklightPit and click **Minimize** (or close its window using X).
+2. Click the upward arrow (^) beside the Windows clock to show hidden tray icons.
+3. Drag the keyboard icon from the overflow panel to the visible area near the clock and battery icon.
+4. Double-click the keyboard icon to open settings, or right-click for the tray menu and its pause/exit controls.
+
+Alternatively, open **Settings → Personalization → Taskbar → Other system tray icons** and turn on SurfaceBacklightPit (the label may vary by Windows version). The application must be running to appear. Enable **Start with Windows (tray)** for access after signing in.
 
 ## FAQ
 
 **Do I need to install SurfaceBacklightPit?**  
-No. Download the Windows x64 ZIP from the [latest successful GitHub Actions build](https://github.com/Tim-Gurke/SurfaceBacklightPit/actions), extract it completely to a permanent folder such as `C:\Tools\SurfaceBacklightPit\`, and launch `SurfaceBacklightPit-1.1.0.exe`. No installer and no separate .NET runtime installation are required; the runtime is bundled. Scan the executable with your antivirus before running it.
+No. Download the Windows x64 ZIP from [GitHub Releases](https://github.com/Tim-Gurke/SurfaceBacklightPit/releases), extract it completely to a permanent folder such as `C:\Tools\SurfaceBacklightPit\`, and launch `SurfaceBacklightPit-1.1.0.exe`. No installer and no separate .NET runtime installation are required; the runtime is bundled. Scan the executable with your antivirus before running it.
 
 **Do I need administrator rights?**  
 Try launching normally first. If the HID access is denied (Win32 error 5), close the program via the tray menu and test once using Run as administrator. Automatic startup does not elevate privileges. Whether standard-user access works on every system has not yet been verified.
@@ -92,7 +107,21 @@ The enable command was also independently documented by the [Linux Surface proje
 
 ## Security & verification
 
-The final ZIP and EXE will be scanned before public release. The SHA-256 checksum for the EXE is included in `SHA256SUMS.txt`. Scan report links, archive checksum and verification date will be added after verification. The published files must match the verified hashes. A clean antivirus report does not constitute a security guarantee.
+The following VirusTotal file-report links were supplied by the developer on 26 December 2026. The SHA-256 identifiers match the 1.1.0 build EXE and original GitHub Actions ZIP. Consult the live reports for current detection results; antivirus scans are not an independent security audit or safety guarantee.
+
+| File | Report |
+| --- | --- |
+| `SurfaceBacklightPit-1.1.0.exe` | [VirusTotal](https://www.virustotal.com/gui/file/c6030b8b38d845d70fe0c8376c5fe34d7259ffe559256fc81d90bc45ae9faffb) |
+| `SurfaceBacklightPit-1.1.0-win-x64.zip` | [VirusTotal](https://www.virustotal.com/gui/file/cf8c0a7e607478f01299306a51e4aecb221bc49284503e63091269f257e5e5e3) |
+
+SHA-256:
+
+```text
+c6030b8b38d845d70fe0c8376c5fe34d7259ffe559256fc81d90bc45ae9faffb  SurfaceBacklightPit-1.1.0.exe
+cf8c0a7e607478f01299306a51e4aecb221bc49284503e63091269f257e5e5e3  SurfaceBacklightPit-1.1.0-win-x64.zip
+```
+
+[Original GitHub Actions build](https://github.com/Tim-Gurke/SurfaceBacklightPit/actions/runs/51949467983). The release archive must be the same ZIP, not a rebuilt or repackaged copy. Verify the archive and EXE hashes before running.
 
 ## Build from source
 
