@@ -10,11 +10,13 @@ Kostenloses, quelloffenes Windows-Tool für das Type Cover am Surface Pro. Ein b
 
 [Downloads / Releases](https://github.com/Tim-Gurke/SurfaceBacklightPit/releases) · [Einrichtung](#einrichtung-portabel-ohne-installation) · [Taskleistensymbol](#symbol-dauerhaft-im-infobereich-anzeigen) · [Sicherheit](#sicherheit-und-überprüfung) · [FAQ](#faq)
 
-> Version 1.1.0: am Surface Pro 5 des Entwicklers getestet. Die Links zum exakten Build und zu den Prüfberichten stehen unter Sicherheit und Überprüfung. Version 1.0.0-rc.1 wurde nach einem Windows-Absturz zurückgezogen; die Ursache ist noch nicht bestätigt.
+[![Build SurfaceBacklightPit](https://github.com/Tim-Gurke/SurfaceBacklightPit/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/Tim-Gurke/SurfaceBacklightPit/actions/workflows/build.yml)
 
-## Kompatibilitätstest 1.2.1
+> **Aktuelle stabile Version: [1.2.1](https://github.com/Tim-Gurke/SurfaceBacklightPit/releases/tag/v1.2.1)**. Am Surface Pro 5 (2017) des Entwicklers mit Windows 11 und Type Cover 045E:09C0 einschließlich Windows-Neustart getestet. Version 1.0.0-rc.1 wurde nach einem Windows-Absturz zurückgezogen; die Ursache ist noch nicht bestätigt.
 
-Der Testzweig 1.2.1 führt ausdrücklich zustimmungspflichtige experimentelle Unterstützung für weitere klassische Type Cover ein. Die [Kompatibilitätstabelle mit Testanleitung](docs/compatibility.de.md) trennt bestätigte Hardware von Testkandidaten. Der stabile Download 1.1.0 und seine unten dokumentierten Prüfungen bleiben unverändert. Der neue Build muss vor Veröffentlichung gesondert geprüft und praktisch getestet werden.
+## Kompatibilität und neue Cover-Diagnose
+
+Version 1.2.1 enthält die Neuerungen des Testbuilds 1.2.0: experimentelle Unterstützung für sieben weitere klassische Type-Cover-IDs nach ausdrücklicher Zustimmung sowie eine rein lesende Diagnose mit Berichten in allen fünf App-Sprachen. Die [Kompatibilitätstabelle mit Testanleitung](docs/compatibility.de.md) trennt bestätigte Hardware, experimentelle Kandidaten und nicht freigegebene Geräte. Die experimentelle Freigabe gilt nur für die aktuelle Sitzung; beim Autostart werden keine Lichtbefehle an experimentelle Cover gesendet. Der bisherige bestätigte Steuerungspfad bleibt unverändert.
 
 ## Screenshots
 
@@ -30,19 +32,20 @@ Version 1.1.0, deutsche Oberfläche; in beiden Beispielen ist die Steuerung deak
 - Windows-Standard, ca. 30 bis 120 Sekunden in 10-Sekunden-Schritten, 5/10 Minuten oder Dauerbeleuchtung.
 - Wahlweise Maus und Touch als Auslöser, stoppbarer Lichttest (60 Sekunden), optionaler Autostart und Infobereich.
 - Automatische Pause bei Sperre und Standby, optional bei ausgeschaltetem Display.
+- Rein lesende Cover-Diagnose mit kopierbaren Berichten in der gewählten App-Sprache; ohne Seriennummern oder Gerätepfade.
 - Oberfläche: Deutsch, English, Français, Español, हिन्दी.
 - Darstellung: Systemdarstellung (voreingestellt), Hell oder Dunkel. Unter Windows 11 wird die Wahl nach vollständigem Beenden und erneutem Start der App wirksam. Windows-Kontrastdesigns haben Vorrang.
 - Keine Installation, Telemetrie, eigenen Treiber, Firmware-Änderungen oder simulierten Tastendrücke.
 
 Das Symbol ist weiß und zeigt bei aktiver Steuerung oder Lichttest gelbe Strahlen. Es misst nicht den tatsächlichen LED-Zustand.
 
-**Kompatibilität:** HID-Befehl und Anwendung am Surface Pro 5 (2017) mit Type Cover USB VID:PID 045E:09C0 praktisch bestätigt. HID-Steuerung, sämtliche Energieprofile einschließlich Windows-Energiesparmodus, inklusive Akkugrenze und Wechsel zum Netzbetrieb, Einstellungswiederherstellung, Autostart sowie Darstellung wurden bis einschließlich 1.0.4 am Surface des Entwicklers bestätigt. 1.1.0 übernimmt diese Funktionen unverändert und wurde vom Entwickler praktisch getestet. Andere Modelle müssen noch praktisch getestet werden. Unbekannte Geräte werden abgewiesen. Windows x64; Windows 10 bislang nicht getestet.
+**Kompatibilität:** Am Surface Pro 5 (2017) mit Type Cover USB VID:PID 045E:09C0 unter Windows 11 praktisch bestätigt. In früheren Versionen wurden HID-Steuerung, Energieprofile, Einstellungswiederherstellung, Autostart und Darstellung bestätigt. Für 1.2.0 bestätigte der Entwickler Geräteerkennung und Lichtsteuerung, für 1.2.1 die lokalisierte Diagnose und den erfolgreichen Neustart-Test. Weitere klassische Type-Cover-IDs sind experimentell und erfordern exakt passende HID-Strukturen sowie einen ausdrücklich bestätigten Praxistest; nicht unterstützte Geräte bleiben gesperrt. Siehe [Kompatibilitätstabelle](docs/compatibility.de.md). Windows x64; Windows 10 bislang nicht getestet.
 
 ## Einrichtung (portabel, ohne Installation)
 
 1. Die Windows-x64-ZIP aus den [GitHub-Releases](https://github.com/Tim-Gurke/SurfaceBacklightPit/releases) herunterladen. Der exakte geprüfte Build ist unter Sicherheit und Überprüfung verlinkt.
 2. Die ZIP vollständig in einen festen Ordner entpacken, etwa `C:\Tools\SurfaceBacklightPit`.
-3. Die SHA-256-Prüfsumme mit `SHA256SUMS.txt` aus dem offiziellen Build abgleichen: in PowerShell `Get-FileHash .\SurfaceBacklightPit-1.1.0.exe -Algorithm SHA256` ausführen. Die Datei mit dem Virenschutz prüfen. Eine übereinstimmende Prüfsumme bestätigt die Integrität, nicht die Unbedenklichkeit.
+3. Die SHA-256-Prüfsumme mit `SHA256SUMS.txt` aus dem offiziellen Build abgleichen: in PowerShell `Get-FileHash .\SurfaceBacklightPit-1.2.1.exe -Algorithm SHA256` ausführen. Die Datei mit dem Virenschutz prüfen. Eine übereinstimmende Prüfsumme bestätigt die Integrität, nicht die Unbedenklichkeit.
 4. EXE normal starten. Microsoft Defender SmartScreen kann bei einer unbekannten Anwendung folgende Warnung anzeigen. Nur fortfahren, wenn Quelle und Datei überprüft sind, du ihnen vertraust und der Virenschutz keine Bedrohung meldet. Schadsoftwaremeldungen oder Administratorrichtlinien nicht umgehen.
 
 <img src="docs/images/smartscreen-1.webp" width="480" alt="SmartScreen: Weitere Informationen" />
@@ -54,7 +57,7 @@ Auf **Weitere Informationen** klicken. Dadurch werden der Dateiname und der Hera
 Bei einem geprüften, vertrauenswürdigen Download bietet der Dialog gegebenenfalls **Trotzdem ausführen** an. Das startet das portable Programm, es installiert nichts. Falls die Meldung keine normale Fortsetzung zulässt, abbrechen und den Schutz nicht deaktivieren. [Microsoft erklärt SmartScreen hier](https://learn.microsoft.com/de-de/windows/apps/package-and-deploy/smartscreen-reputation).
 
 5. Vor dem ersten Test die alte Version vollständig beenden und deren Autostart vorher deaktivieren. Gespeicherte Einstellungen einschließlich der Lichtsteuerung werden übernommen; bei einer Ersteinrichtung ist die Steuerung aus. Für einen reinen Oberflächentest die Steuerung vor dem Beenden der alten Version deaktivieren.
-6. Gerät suchen und Lichttest durchführen. Steuerung aktivieren, Akkugrenze testen und anschließend den Windows-Energiesparmodus separat in den Windows-Einstellungen oder Schnelleinstellungen umschalten. Aktives Profil und Status prüfen, erst danach Autostart einschalten. Windows-Standard sendet keine Verlängerungsbefehle.
+6. Gerät suchen und Lichttest durchführen. Bei experimentellen Covern zunächst die [Anleitung zur Cover-Diagnose](docs/compatibility.de.md) befolgen. Steuerung aktivieren, Akkugrenze testen und anschließend den Windows-Energiesparmodus separat in den Windows-Einstellungen oder Schnelleinstellungen umschalten. Aktives Profil und Status prüfen, erst danach Autostart einschalten. Windows-Standard sendet keine Verlängerungsbefehle.
 
 ## Symbol dauerhaft im Infobereich anzeigen
 
@@ -70,7 +73,7 @@ Alternativ: **Einstellungen → Personalisierung → Taskleiste → Andere Taskl
 ## FAQ
 
 **Muss SurfaceBacklightPit installiert werden?**  
-Nein. Die Windows-x64-ZIP aus den [GitHub-Releases](https://github.com/Tim-Gurke/SurfaceBacklightPit/releases) vollständig in einen festen Ordner entpacken, beispielsweise `C:\Tools\SurfaceBacklightPit\`. Danach `SurfaceBacklightPit-1.1.0.exe` starten. Ein Installer oder eine separate .NET-Installation sind nicht erforderlich; die Laufzeitumgebung ist enthalten. Die EXE vor dem Start mit einem Virenscanner prüfen.
+Nein. Die Windows-x64-ZIP aus den [GitHub-Releases](https://github.com/Tim-Gurke/SurfaceBacklightPit/releases) vollständig in einen festen Ordner entpacken, beispielsweise `C:\Tools\SurfaceBacklightPit\`. Danach `SurfaceBacklightPit-1.2.1.exe` starten. Ein Installer oder eine separate .NET-Installation sind nicht erforderlich; die Laufzeitumgebung ist enthalten. Die EXE vor dem Start mit einem Virenscanner prüfen.
 
 **Benötige ich Administratorrechte?**  
 Zunächst normal starten. Bei verweigertem HID-Zugriff (Win32-Fehler 5) das Programm über das Infobereich-Menü beenden und testweise als Administrator starten. Der Autostart erhöht die Rechte nicht automatisch. Der Zugriff ohne Administratorrechte ist noch nicht auf allen Systemen bestätigt.
@@ -105,27 +108,27 @@ Wenn Maus und Touch aktiviert sind, ja – auch eine Bluetooth-Maus. Ohne Haken 
 
 ## Technische Details
 
-Das getestete Type Cover stellt eine HID-Collection mit Usage Page FF05, Usage 0050 und Feature Report 24 (Usage 0086, Nutzdaten FF 00 FF 01) bereit. Die Anwendung prüft Geräte-ID und Report-Descriptor und sendet ausschließlich den bekannten Befehl über die Windows-HID-API. Sie erneuert die Beleuchtung bei Bedarf alle 15 Sekunden; die Dauer berücksichtigt die beobachtete hardwareseitige Nachleuchtzeit von etwa 20 Sekunden. Einstellungen werden lokal gespeichert, optionaler Autostart erfolgt über eine persönliche Verknüpfung. Es werden keine Tasteninhalte erfasst. Der optionale Windows-Energiesparmodus nutzt ab Windows 11 24H2 (Build 26100) GUID_ENERGY_SAVER_STATUS und bei älteren Windows-Versionen GUID_POWER_SAVING_STATUS. Die neue Benachrichtigung unterscheidet deaktiviert, Standard- und hohe Energieeinsparung. Bei unbekanntem Status greifen die bisherigen Profile. Er ändert keine Windows-Energieeinstellungen und verwendet keine neue direkte native Statusabfrage. [Microsoft-Energiebenachrichtigungen](https://learn.microsoft.com/de-de/windows/win32/power/power-setting-guids).
+Das getestete Type Cover stellt eine HID-Collection mit Usage Page FF05, Usage 0050 und Feature Report 24 (Usage 0086, Nutzdaten FF 00 FF 01) bereit. Die Anwendung prüft Geräte-ID und Report-Descriptor und sendet ausschließlich den bekannten Befehl über die Windows-HID-API. Experimentelle Geräte erfordern zusätzlich eine exakt passende HID-Struktur und ausdrückliche Zustimmung; siehe Kompatibilitätsanleitung. Sie erneuert die Beleuchtung bei Bedarf alle 15 Sekunden; die Dauer berücksichtigt die beobachtete hardwareseitige Nachleuchtzeit von etwa 20 Sekunden. Einstellungen werden lokal gespeichert, optionaler Autostart erfolgt über eine persönliche Verknüpfung. Es werden keine Tasteninhalte erfasst. Der optionale Windows-Energiesparmodus nutzt ab Windows 11 24H2 (Build 26100) GUID_ENERGY_SAVER_STATUS und bei älteren Windows-Versionen GUID_POWER_SAVING_STATUS. Die neue Benachrichtigung unterscheidet deaktiviert, Standard- und hohe Energieeinsparung. Bei unbekanntem Status greifen die bisherigen Profile. Er ändert keine Windows-Energieeinstellungen und verwendet keine neue direkte native Statusabfrage. [Microsoft-Energiebenachrichtigungen](https://learn.microsoft.com/de-de/windows/win32/power/power-setting-guids).
 
 Der Befehl ist auch im [Linux-Surface-Projekt](https://github.com/linux-surface/kernel/pull/69/files) dokumentiert. Die Windows-Implementierung ist eigenständig. [Microsoft HID-API](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/hidsdi/nf-hidsdi-hidd_setfeature).
 
 ## Sicherheit und Überprüfung
 
-Der Entwickler hat am 26. Dezember 2026 die folgenden VirusTotal-Dateiberichte bereitgestellt. Ihre SHA-256-Kennungen stimmen mit der EXE aus dem 1.1.0-Build und dem originalen GitHub-Actions-ZIP überein. Aktuelle Erkennungsergebnisse sind in den verlinkten Berichten einzusehen. Eine Virenprüfung ist weder eine unabhängige Sicherheitsprüfung noch eine Sicherheitsgarantie.
+Der Entwickler hat am 31. Dezember 2026 die folgenden VirusTotal-Dateiberichte bereitgestellt. Ihre SHA-256-Kennungen stimmen mit der EXE aus dem 1.2.1-Build und dem originalen GitHub-Actions-ZIP überein. Aktuelle Erkennungsergebnisse sind in den verlinkten Berichten einzusehen. Eine Virenprüfung ist weder eine unabhängige Sicherheitsprüfung noch eine Sicherheitsgarantie.
 
 | Datei | Prüfbericht |
 | --- | --- |
-| `SurfaceBacklightPit-1.1.0.exe` | [VirusTotal](https://www.virustotal.com/gui/file/c6030b8b38d845d70fe0c8376c5fe34d7259ffe559256fc81d90bc45ae9faffb) |
-| `SurfaceBacklightPit-1.1.0-win-x64.zip` | [VirusTotal](https://www.virustotal.com/gui/file/cf8c0a7e607478f01299306a51e4aecb221bc49284503e63091269f257e5e5e3) |
+| `SurfaceBacklightPit-1.2.1.exe` | [VirusTotal](https://www.virustotal.com/gui/file/7676d7b7b95bd02e86d0f04de7c3ba965045050d04b5445eb69ecabbad240392) |
+| `SurfaceBacklightPit-1.2.1-win-x64.zip` | [VirusTotal](https://www.virustotal.com/gui/file/4635ebe512e1dd223769b24ab6b87d16f1e478d41e97d8d941d45bba8a1281ac) |
 
 SHA-256-Prüfsummen:
 
 ```text
-c6030b8b38d845d70fe0c8376c5fe34d7259ffe559256fc81d90bc45ae9faffb  SurfaceBacklightPit-1.1.0.exe
-cf8c0a7e607478f01299306a51e4aecb221bc49284503e63091269f257e5e5e3  SurfaceBacklightPit-1.1.0-win-x64.zip
+7676d7b7b95bd02e86d0f04de7c3ba965045050d04b5445eb69ecabbad240392  SurfaceBacklightPit-1.2.1.exe
+4635ebe512e1dd223769b24ab6b87d16f1e478d41e97d8d941d45bba8a1281ac  SurfaceBacklightPit-1.2.1-win-x64.zip
 ```
 
-[Originaler GitHub-Actions-Build](https://github.com/Tim-Gurke/SurfaceBacklightPit/actions/runs/51949467983). Das Release-Archiv muss genau dieser ZIP entsprechen, ohne erneuten Build oder erneutes Packen. Vor dem Ausführen ZIP und EXE auf übereinstimmende Prüfsummen prüfen.
+[Originaler GitHub-Actions-Build](https://github.com/Tim-Gurke/SurfaceBacklightPit/actions/runs/52922035869). Das Release-Archiv muss genau dieser ZIP entsprechen, ohne erneuten Build oder erneutes Packen. Vor dem Ausführen ZIP und EXE auf übereinstimmende Prüfsummen prüfen.
 
 ## Selbst kompilieren
 
@@ -135,11 +138,11 @@ cf8c0a7e607478f01299306a51e4aecb221bc49284503e63091269f257e5e5e3  SurfaceBacklig
 dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish
 ```
 
-GitHub Actions erstellt die portable x64-EXE und prüft die Profilprioritäten. Der finale Release-Kandidat 1.1.0 wird auf dem Branch release/1.1.0 gebaut. Nach der Sicherheitsüberprüfung wird genau das geprüfte Archiv als GitHub-Release angehängt, ohne erneuten Build.
+GitHub Actions erstellt die portable x64-EXE und führt 189 automatisierte Prüfungen zu Profilen, Cover-Kompatibilität und Berichtssprachen aus. Das veröffentlichte Archiv ist das originale geprüfte Artefakt aus dem Branch test/1.2.1, ohne erneuten Build oder erneutes Packen. Main-CI-Builds dienen der Verifikation, nicht als veröffentlichte Binärdatei.
 
 ## Kompatibilität verbessern
 
-Bitte Surface-Generation, Type-Cover-Modell, Windows-Version, USB VID/PID und Testergebnis als Issue melden. Keine Seriennummern oder privaten Daten angeben. Weitere Modelle werden erst nach Überprüfung freigeschaltet.
+Bitte Surface-Generation, Type-Cover-Modell, Windows-Version, USB VID/PID, Cover-Diagnose und Testergebnis als [Issue](https://github.com/Tim-Gurke/SurfaceBacklightPit/issues) melden. Keine Seriennummern oder privaten Daten angeben. Siehe [Kompatibilitätstabelle und Testanleitung](docs/compatibility.de.md). Experimentelle IDs werden erst nach erfolgreicher praktischer Prüfung als bestätigt eingestuft.
 
 MIT-Lizenz. Unabhängiges Community-Projekt, nicht mit Microsoft verbunden.
 

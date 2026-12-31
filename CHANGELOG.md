@@ -1,24 +1,24 @@
 # Changelog
 
-## 1.2.1 (developer test build — release pending)
+## 1.2.1 (stable release — 2026-12-31)
 
 - Localize the read-only cover diagnosis and its copied report in all five app languages; preserve hardware identifiers, HID API names and numeric codes.
 - Add automated report localization checks. No change to the HID validation conditions, transmitted reports or profile scheduler.
-- The developer confirmed 1.2.0 detection, diagnosis and backlight control on the Surface Pro 5 / 045E:09C0. Windows restart/autostart was not retested; 1.2.1 still requires a new regression and scan check.
+- The developer confirmed 1.2.0 detection, diagnosis and backlight control on Surface Pro 5 / 045E:09C0, plus 1.2.1 localized diagnosis, clipboard export and Windows restart. All 189 automated checks passed. The published package uses the original tested 1.2.1 artifact; see README verification links.
 
-## 1.2.0 (developer test build — release pending)
+## 1.2.0 (developer test build — included in 1.2.1)
 
 - Recognize seven additional classic Type Cover PIDs as experimental; keep verified 09C0 control unchanged.
 - Read-only, clipboard-copyable diagnosis; validate the descriptor and exact Windows-generated feature report before a single explicitly approved test.
 - Only enable experimental control after positive user confirmation, for the current session; revoke on error. Never persist experimental activation or send experimental commands at startup.
 - Add English/German compatibility matrices and 16 automated hardware-ID/report checks; physical compatibility remains unverified.
 
-## 1.1.0 (first stable release candidate)
+## 1.1.0 (first stable release — 2026-12-26)
 
 - Promotes the successfully tested 1.0.4 functionality without hardware or behavior changes.
 - Independent AC, battery, inclusive low-battery threshold and Windows energy saver profiles; optional autostart, system/light/dark appearance and five UI languages.
 - Portable x64 executable with SHA-256 checksum, Tim-Gurke metadata and MIT license.
-- Public release is pending final binary scans and approval; no digital signature.
+- Published after developer approval and binary scans; no digital signature.
 
 ## 1.0.4 (private test build)
 

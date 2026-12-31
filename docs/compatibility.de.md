@@ -1,10 +1,10 @@
 # Type-Cover-Kompatibilität — 1.2.1
 
-**Stand: Entwickler-Testbuild, noch nicht als stabile Version veröffentlicht.** Version 1.1.0 bleibt der stabile Download. Diese Tabelle beschreibt Tastaturen, keine pauschale Unterstützung aller Surface-Computer.
+**Stand: stabile App-Version 1.2.1; zusätzliche Cover-IDs sind experimentell.** Diese Tabelle beschreibt Tastaturen, keine pauschale Unterstützung aller Surface-Computer.
 
 | Type-Cover-Familie | USB VID:PID | Status 1.2.1 |
 |---|---|---|
-| Surface Pro (2017) / klassisches Signature Type Cover | `045E:09C0` | Auf dem Surface Pro 5 des Entwicklers mit Windows 11 in 1.1.0 und 1.2.0 bestätigt; Regressionstest 1.2.1 ausstehend |
+| Surface Pro (2017) / klassisches Signature Type Cover | `045E:09C0` | Auf dem Surface Pro 5 des Entwicklers mit Windows 11 in 1.1.0–1.2.1 bestätigt; lokalisierte Diagnose und Windows-Neustart erfolgreich |
 | Type Cover mit Fingerabdrucksensor (gemeldet) | `045E:09C2` | Experimentell, passende HID-Struktur erforderlich, Praxistest ausstehend |
 | Surface Pro 4 Type Cover | `045E:07E4`, `045E:07E8` | Experimentell, passende HID-Struktur erforderlich, Praxistest ausstehend |
 | Surface Pro 3 Type Cover | `045E:07DC`, `045E:07E2` | Experimentell, passende HID-Struktur erforderlich, Praxistest ausstehend |

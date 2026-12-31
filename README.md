@@ -10,11 +10,13 @@ Free, open-source Windows tray utility for the Surface Pro keyboard backlight ti
 
 [Downloads / Releases](https://github.com/Tim-Gurke/SurfaceBacklightPit/releases) · [Setup](#setup-portable-no-installer) · [Tray icon](#show-the-tray-icon-permanently) · [Security](#security--verification) · [FAQ](#faq)
 
-> Version 1.1.0: tested on the developer's Surface Pro 5. See the verification section for the exact build and scan report links. The previous 1.0.0-rc.1 is withdrawn from testing after a Windows crash; cause not confirmed.
+[![Build SurfaceBacklightPit](https://github.com/Tim-Gurke/SurfaceBacklightPit/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/Tim-Gurke/SurfaceBacklightPit/actions/workflows/build.yml)
 
-## 1.2.1 compatibility testing
+> **Latest stable version: [1.2.1](https://github.com/Tim-Gurke/SurfaceBacklightPit/releases/tag/v1.2.1)**. Tested on the developer's Surface Pro 5 (2017), Windows 11 / Type Cover 045E:09C0, including a Windows restart. The previous 1.0.0-rc.1 is withdrawn from testing after a Windows crash; cause not confirmed.
 
-The 1.2.1 test branch introduces explicitly opt-in experimental support for additional classic Type Covers. The [compatibility matrix and test instructions](docs/compatibility.md) distinguish verified hardware from candidates; the 1.1.0 stable download and its verification information below are unchanged. The new build requires separate scans and physical testing before release.
+## Compatibility and new cover diagnosis
+
+Version 1.2.1 includes the changes from the 1.2.0 test build: opt-in experimental support for seven additional classic Type Cover IDs, read-only diagnosis and reports in all five app languages. See the [compatibility matrix and test instructions](docs/compatibility.md) for verified hardware, experimental candidates and devices not enabled. Experimental approval is session-only and never sends light commands on startup. The existing verified control path remains unchanged.
 
 ## Screenshots
 
@@ -30,19 +32,20 @@ Version 1.1.0, German interface; control disabled in both examples.
 - Windows default, ~30–120 seconds in 10-second increments, ~5/10 minutes, or always on.
 - Optional mouse and touch activity, toggleable 60-second light test, optional autostart and tray controls.
 - Automatic pause when locked or suspended; optional pause when the display is off.
+- Read-only cover diagnosis, with copyable reports in the selected app language; no serial numbers or device paths included.
 - Interface: English, Deutsch, Français, Español, हिन्दी.
 - Appearance: Windows system default (initial setting), Light or Dark. On Windows 11 the chosen appearance applies after completely exiting and reopening the application. Windows high-contrast settings take precedence.
 - No installation, telemetry, custom driver, firmware modification or simulated keystrokes.
 
 The tray icon is white with amber rays when control or the light test is active. It does not measure the actual LED state.
 
-**Compatibility:** HID command and app verified by the developer on Surface Pro (2017 / Surface Pro 5) with Type Cover USB VID:PID 045E:09C0. The developer confirmed HID control, the power profiles (including Windows energy saver, inclusive low-battery threshold and the transition to AC), settings restoration, autostart and appearance through 1.0.4 on the tested Surface. Version 1.1.0 uses the same functionality and has been tested by the developer; other models still require testing. Unknown devices are rejected. Windows x64; Windows 10 not yet tested.
+**Compatibility:** Verified by the developer on Surface Pro (2017 / Surface Pro 5) with Type Cover USB VID:PID 045E:09C0, Windows 11. Earlier versions established the HID control, power profiles, settings restoration, autostart and appearance. The developer confirmed detection and light control on 1.2.0 and successful localized diagnosis and restart testing on 1.2.1. Other classic Type Cover IDs are experimental and require an exact descriptor match and an explicitly approved physical test; unsupported devices are not enabled. See the [compatibility matrix](docs/compatibility.md). Windows x64; Windows 10 not yet tested.
 
 ## Setup (portable, no installer)
 
 1. Download the Windows x64 ZIP from [GitHub Releases](https://github.com/Tim-Gurke/SurfaceBacklightPit/releases). For the exact verified build, see the security section.
 2. Extract the entire ZIP into a permanent folder, e.g. `C:\Tools\SurfaceBacklightPit`.
-3. Check the SHA-256 hash against `SHA256SUMS.txt` from the official build using PowerShell: `Get-FileHash .\SurfaceBacklightPit-1.1.0.exe -Algorithm SHA256`. Scan the file with your antivirus. A matching hash checks integrity, not safety.
+3. Check the SHA-256 hash against `SHA256SUMS.txt` from the official build using PowerShell: `Get-FileHash .\SurfaceBacklightPit-1.2.1.exe -Algorithm SHA256`. Scan the file with your antivirus. A matching hash checks integrity, not safety.
 4. Open the executable normally. If Microsoft Defender SmartScreen identifies an unrecognized app, it may show the following warning (German Windows shown). Only proceed if you have verified the source, trust the file and your security scan is clear. Never ignore a malware detection or circumvent administrator policy.
 
 <img src="docs/images/smartscreen-1.webp" width="480" alt="SmartScreen: More info" />
@@ -54,7 +57,7 @@ Select **More info** to display the executable name and publisher details. The c
 The dialog may offer **Run anyway** for a verified, trusted download. This starts the portable program; it does not install it. If the warning cannot be dismissed normally, stop rather than disabling protection. See [Microsoft's explanation of SmartScreen reputation](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation).
 
 5. For the first test, exit the previous version and disable its autostart before launching the new EXE. The app restores saved settings, including the control switch. New installations start with control off. To test the UI alone, disable control in the old version before exiting.
-6. Find the device and test the light. Then enable control, test the percentage profile and separately toggle Windows energy saver in Windows settings or Quick Settings. Check the displayed active profile and status before enabling autostart. Windows default stops refresh commands.
+6. Find the device and test the light. On experimental covers, first follow the [cover diagnosis test procedure](docs/compatibility.md). Then enable control, test the percentage profile and separately toggle Windows energy saver in Windows settings or Quick Settings. Check the displayed active profile and status before enabling autostart. Windows default stops refresh commands.
 
 ## Show the tray icon permanently
 
@@ -70,7 +73,7 @@ Alternatively, open **Settings → Personalization → Taskbar → Other system 
 ## FAQ
 
 **Do I need to install SurfaceBacklightPit?**  
-No. Download the Windows x64 ZIP from [GitHub Releases](https://github.com/Tim-Gurke/SurfaceBacklightPit/releases), extract it completely to a permanent folder such as `C:\Tools\SurfaceBacklightPit\`, and launch `SurfaceBacklightPit-1.1.0.exe`. No installer and no separate .NET runtime installation are required; the runtime is bundled. Scan the executable with your antivirus before running it.
+No. Download the Windows x64 ZIP from [GitHub Releases](https://github.com/Tim-Gurke/SurfaceBacklightPit/releases), extract it completely to a permanent folder such as `C:\Tools\SurfaceBacklightPit\`, and launch `SurfaceBacklightPit-1.2.1.exe`. No installer and no separate .NET runtime installation are required; the runtime is bundled. Scan the executable with your antivirus before running it.
 
 **Do I need administrator rights?**  
 Try launching normally first. If the HID access is denied (Win32 error 5), close the program via the tray menu and test once using Run as administrator. Automatic startup does not elevate privileges. Whether standard-user access works on every system has not yet been verified.
@@ -105,27 +108,27 @@ Yes, if mouse and touch activity is enabled, including a Bluetooth mouse. Disabl
 
 ## Technical details
 
-The tested Microsoft Type Cover exposes a HID collection with usage page FF05, usage 0050 and feature report 24 (usage 0086, payload FF 00 FF 01). The application validates the known device ID and report descriptor, then uses the Windows HID API. It does not write arbitrary reports. It refreshes every 15 seconds while allowed; finite profiles account for the observed hardware grace period. Settings are local in %LOCALAPPDATA%/SurfaceBacklightPit; the optional autostart uses a per-user Startup shortcut. No keyboard content is recorded. The optional Windows energy saver mode listens for GUID_ENERGY_SAVER_STATUS on Windows 11 24H2 (build 26100) and newer, and GUID_POWER_SAVING_STATUS on older Windows. The modern event distinguishes off, standard and high savings; unknown status falls back to the existing profiles. It neither changes Windows energy settings nor uses a new native polling declaration. [Microsoft power setting notifications](https://learn.microsoft.com/en-us/windows/win32/power/power-setting-guids).
+The tested Microsoft Type Cover exposes a HID collection with usage page FF05, usage 0050 and feature report 24 (usage 0086, payload FF 00 FF 01). The application validates the known device ID and report descriptor, then uses the Windows HID API. It does not write arbitrary reports. Experimental devices additionally require an exact descriptor/report match and explicit user approval; see the compatibility guide. It refreshes every 15 seconds while allowed; finite profiles account for the observed hardware grace period. Settings are local in %LOCALAPPDATA%/SurfaceBacklightPit; the optional autostart uses a per-user Startup shortcut. No keyboard content is recorded. The optional Windows energy saver mode listens for GUID_ENERGY_SAVER_STATUS on Windows 11 24H2 (build 26100) and newer, and GUID_POWER_SAVING_STATUS on older Windows. The modern event distinguishes off, standard and high savings; unknown status falls back to the existing profiles. It neither changes Windows energy settings nor uses a new native polling declaration. [Microsoft power setting notifications](https://learn.microsoft.com/en-us/windows/win32/power/power-setting-guids).
 
 The enable command was also independently documented by the [Linux Surface project](https://github.com/linux-surface/kernel/pull/69/files). The Windows implementation here is independent. See Microsoft's [HidD_SetFeature API](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/hidsdi/nf-hidsdi-hidd_setfeature).
 
 ## Security & verification
 
-The following VirusTotal file-report links were supplied by the developer on 26 December 2026. The SHA-256 identifiers match the 1.1.0 build EXE and original GitHub Actions ZIP. Consult the live reports for current detection results; antivirus scans are not an independent security audit or safety guarantee.
+The following VirusTotal file-report links were supplied by the developer on 31 December 2026. The SHA-256 identifiers match the 1.2.1 build EXE and original GitHub Actions ZIP. Consult the live reports for current detection results; antivirus scans are not an independent security audit or safety guarantee.
 
 | File | Report |
 | --- | --- |
-| `SurfaceBacklightPit-1.1.0.exe` | [VirusTotal](https://www.virustotal.com/gui/file/c6030b8b38d845d70fe0c8376c5fe34d7259ffe559256fc81d90bc45ae9faffb) |
-| `SurfaceBacklightPit-1.1.0-win-x64.zip` | [VirusTotal](https://www.virustotal.com/gui/file/cf8c0a7e607478f01299306a51e4aecb221bc49284503e63091269f257e5e5e3) |
+| `SurfaceBacklightPit-1.2.1.exe` | [VirusTotal](https://www.virustotal.com/gui/file/7676d7b7b95bd02e86d0f04de7c3ba965045050d04b5445eb69ecabbad240392) |
+| `SurfaceBacklightPit-1.2.1-win-x64.zip` | [VirusTotal](https://www.virustotal.com/gui/file/4635ebe512e1dd223769b24ab6b87d16f1e478d41e97d8d941d45bba8a1281ac) |
 
 SHA-256:
 
 ```text
-c6030b8b38d845d70fe0c8376c5fe34d7259ffe559256fc81d90bc45ae9faffb  SurfaceBacklightPit-1.1.0.exe
-cf8c0a7e607478f01299306a51e4aecb221bc49284503e63091269f257e5e5e3  SurfaceBacklightPit-1.1.0-win-x64.zip
+7676d7b7b95bd02e86d0f04de7c3ba965045050d04b5445eb69ecabbad240392  SurfaceBacklightPit-1.2.1.exe
+4635ebe512e1dd223769b24ab6b87d16f1e478d41e97d8d941d45bba8a1281ac  SurfaceBacklightPit-1.2.1-win-x64.zip
 ```
 
-[Original GitHub Actions build](https://github.com/Tim-Gurke/SurfaceBacklightPit/actions/runs/51949467983). The release archive must be the same ZIP, not a rebuilt or repackaged copy. Verify the archive and EXE hashes before running.
+[Original GitHub Actions build](https://github.com/Tim-Gurke/SurfaceBacklightPit/actions/runs/52922035869). The release archive must be the same ZIP, not a rebuilt or repackaged copy. Verify the archive and EXE hashes before running.
 
 ## Build from source
 
@@ -135,11 +138,11 @@ Install the .NET 10 SDK on Windows and run:
 dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish
 ```
 
-GitHub Actions builds the portable x64 executable and runs profile-priority checks. The final 1.1.0 release candidate artifact is built on the release/1.1.0 branch. After security checks, the identical archive will be attached to a GitHub Release rather than rebuilt.
+GitHub Actions builds the portable x64 executable and runs 189 automated checks covering profiles, cover compatibility and report localization. The released archive is the original tested artifact from the test/1.2.1 branch; it is not rebuilt or repackaged. Main CI builds are verification builds, not the published binary.
 
 ## Compatibility feedback
 
-Report the Surface generation, Type Cover model, Windows version, USB VID/PID and test outcome in an issue. Please do not include device serial numbers or private information. Additional hardware will only be enabled after validation.
+Report the Surface generation, Type Cover model, Windows version, USB VID/PID, cover diagnosis and test outcome in an [issue](https://github.com/Tim-Gurke/SurfaceBacklightPit/issues). Please do not include device serial numbers or private information. See the [compatibility matrix and testing guide](docs/compatibility.md). Experimental IDs only become verified after successful physical validation.
 
 MIT License. Independent community project, not affiliated with Microsoft.
 

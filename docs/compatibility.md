@@ -1,10 +1,10 @@
 # Type Cover compatibility — 1.2.1
 
-**Status: developer test build; not a published stable release.** Version 1.1.0 remains the stable download. This matrix describes keyboards, not blanket support for every Surface computer.
+**Status: stable application release 1.2.1; additional cover IDs are experimental.** This matrix describes keyboards, not blanket support for every Surface computer.
 
 | Type Cover family | USB VID:PID | 1.2.1 status |
 |---|---|---|
-| Surface Pro (2017) / classic Signature Type Cover | `045E:09C0` | Verified on the developer's Surface Pro 5, Windows 11 (1.1.0 and 1.2.0); 1.2.1 regression test pending |
+| Surface Pro (2017) / classic Signature Type Cover | `045E:09C0` | Verified on the developer's Surface Pro 5, Windows 11 (1.1.0–1.2.1); localized diagnosis and Windows restart confirmed |
 | Type Cover with fingerprint reader (reported) | `045E:09C2` | Experimental, descriptor match required, hardware test pending |
 | Surface Pro 4 Type Cover variants | `045E:07E4`, `045E:07E8` | Experimental, descriptor match required, hardware test pending |
 | Surface Pro 3 Type Cover variants | `045E:07DC`, `045E:07E2` | Experimental, descriptor match required, hardware test pending |
