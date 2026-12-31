@@ -8,5 +8,6 @@
   <ItemGroup>
     <Compile Include="../ProfileSelection.cs" Link="ProfileSelection.cs" />
     <Compile Include="../CoverCompatibility.cs" Link="CoverCompatibility.cs" />
+    <Compile Include="../ReportLocalization.cs" Link="ReportLocalization.cs" />
   </ItemGroup>
 </Project>

@@ -1,7 +1,7 @@
 name: Build SurfaceBacklightPit
 on:
   push:
-    branches: [main, release/1.2.0, test/1.2.0]
+    branches: [main, release/1.2.1, test/1.2.1]
     paths-ignore:
       - 'README*.md'
       - 'CHANGELOG.md'
@@ -18,7 +18,7 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
-      - name: Test profiles and cover compatibility
+      - name: Test profiles, cover compatibility and report languages
         run: dotnet run --project tests/ProfileTests.csproj -c Release
       - name: Publish Windows x64
         run: dotnet publish SurfaceBacklightPit.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=None -o publish
@@ -26,16 +26,16 @@ jobs:
         shell: pwsh
         run: |
           if (!(Test-Path publish/SurfaceBacklightPit.exe)) { throw "EXE missing" }
-          Rename-Item publish/SurfaceBacklightPit.exe SurfaceBacklightPit-1.2.0.exe
-          $info = (Get-Item publish/SurfaceBacklightPit-1.2.0.exe).VersionInfo
+          Rename-Item publish/SurfaceBacklightPit.exe SurfaceBacklightPit-1.2.1.exe
+          $info = (Get-Item publish/SurfaceBacklightPit-1.2.1.exe).VersionInfo
           if ($info.CompanyName -ne "Tim-Gurke") { throw "Company metadata mismatch: $($info.CompanyName)" }
-          if ($info.FileVersion -notlike "1.2.0*") { throw "Version metadata mismatch: $($info.FileVersion)" }
-          $hash = (Get-FileHash publish/SurfaceBacklightPit-1.2.0.exe -Algorithm SHA256).Hash.ToLowerInvariant()
-          "$hash  SurfaceBacklightPit-1.2.0.exe" | Set-Content publish/SHA256SUMS.txt -Encoding ascii
+          if ($info.FileVersion -notlike "1.2.1*") { throw "Version metadata mismatch: $($info.FileVersion)" }
+          $hash = (Get-FileHash publish/SurfaceBacklightPit-1.2.1.exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  SurfaceBacklightPit-1.2.1.exe" | Set-Content publish/SHA256SUMS.txt -Encoding ascii
           Write-Host $hash
           Copy-Item LICENSE publish/
       - uses: actions/upload-artifact@v4
         with:
-          name: SurfaceBacklightPit-1.2.0-win-x64
+          name: SurfaceBacklightPit-1.2.1-win-x64
           path: publish/
           if-no-files-found: error

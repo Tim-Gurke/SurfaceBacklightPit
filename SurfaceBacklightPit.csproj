@@ -6,7 +6,7 @@
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <Version>1.2.0</Version>
+    <Version>1.2.1</Version>
     <Company>Tim-Gurke</Company>
     <Authors>Tim-Gurke</Authors>
     <Copyright>© 2026 Tim-Gurke</Copyright>

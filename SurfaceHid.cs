@@ -102,16 +102,19 @@ internal static class SurfaceHid
     internal record Candidate(string Path, CoverCompatibility.Identity Identity);
     internal record Diagnosis(string Report, Candidate? Candidate);
 
-    internal static Diagnosis Diagnose()
+    internal static Diagnosis Diagnose(string language = "en")
     {
-        var lines = new List<string> { "SurfaceBacklightPit 1.2.0 — Type Cover diagnosis (read-only)" };
+        string R(string text, params object[] args) => ReportLocalization.Format(language, text, args);
+        var lines = new List<string> { "SurfaceBacklightPit 1.2.1 — " + R("Type Cover diagnosis (read-only)") };
         var matches = new List<Candidate>();
         bool finished = EnumerateKnown((path, identity) =>
         {
+            string label = $"045E:{identity.Pid} / {(identity.Collection == "no COL" ? R("no COL") : identity.Collection)}";
             using var handle = CreateFile(path, 0, 3, IntPtr.Zero, 3, 0, IntPtr.Zero);
             if (handle.IsInvalid)
             {
-                lines.Add($"{identity.Label}: open failed ({Marshal.GetLastWin32Error()})");
+                int error = Marshal.GetLastWin32Error();
+                lines.Add($"{label}: {R("open failed ({0})", error)}");
                 return;
             }
             if (!identity.Experimental)
@@ -119,27 +122,28 @@ internal static class SurfaceHid
                 if (identity.Collection == "COL0A")
                 {
                     bool ok = Compatible(handle, out string knownDetail);
-                    lines.Add($"{identity.Label}: verified model / {(ok ? "descriptor accepted" : knownDetail)}");
+                    lines.Add($"{label}: {R("verified model")} / {(ok ? R("descriptor accepted") : ReportLocalization.LegacyDetail(language, knownDetail))}");
                 }
-                else lines.Add($"{identity.Label}: verified ID, other collection (not used)");
+                else lines.Add($"{label}: {R("verified ID, other collection (not used)")}");
                 return;
             }
-            bool valid = ExactLayout(handle, out string detail);
-            lines.Add($"{identity.Label}: {detail}");
+            bool valid = ExactLayout(handle, out string detail, language);
+            lines.Add($"{label}: {detail}");
             if (valid) matches.Add(new(path, identity));
-        }, out string failure);
+        }, out string failure, language);
         if (!finished) lines.Add(failure);
-        if (lines.Count == 1) lines.Add("No known classic Type Cover HID collection found.");
+        if (lines.Count == 1) lines.Add(R("No known classic Type Cover HID collection found."));
         // Refuse ambiguous candidates or incomplete enumeration. A known ID is not a hardware test.
         Candidate? candidate = finished && matches.Count == 1 ? matches[0] : null;
-        if (matches.Count > 1) lines.Add("Multiple matching experimental collections; no write allowed.");
-        lines.Add(candidate != null ? "One experimental descriptor match; not hardware-verified." : "No experimental collection approved.");
-        lines.Add("No feature reports were sent. No serial numbers or device paths included.");
+        if (matches.Count > 1) lines.Add(R("Multiple matching experimental collections; no write allowed."));
+        lines.Add(R(candidate != null ? "One experimental descriptor match; not hardware-verified." : "No experimental collection approved."));
+        lines.Add(R("No feature reports were sent. No serial numbers or device paths included."));
         return new(string.Join(Environment.NewLine, lines), candidate);
     }
 
-    private static bool EnumerateKnown(Action<string, CoverCompatibility.Identity> visit, out string failure)
+    private static bool EnumerateKnown(Action<string, CoverCompatibility.Identity> visit, out string failure, string language)
     {
+        string R(string text, params object[] args) => ReportLocalization.Format(language, text, args);
         failure = "";
         Guid guid = HidGuid;
         IntPtr set = SetupDiGetClassDevs(ref guid, IntPtr.Zero, IntPtr.Zero, 0x12);
@@ -153,18 +157,19 @@ internal static class SurfaceHid
                 {
                     int error = Marshal.GetLastWin32Error();
                     if (error == 259) return true; // ERROR_NO_MORE_ITEMS
-                    failure = "Enumeration failed: " + error;
+                    failure = R("Enumeration failed: {0}", error);
                     return false;
                 }
                 SetupDiGetDeviceInterfaceDetail(set, ref data, IntPtr.Zero, 0, out uint size, IntPtr.Zero);
-                if (size < 8 || size > 65536) { failure = "Invalid interface size"; return false; }
+                if (size < 8 || size > 65536) { failure = R("Invalid interface size"); return false; }
                 IntPtr detail = Marshal.AllocHGlobal((int)size);
                 try
                 {
                     Marshal.WriteInt32(detail, IntPtr.Size == 8 ? 8 : 6);
                     if (!SetupDiGetDeviceInterfaceDetail(set, ref data, detail, size, out _, IntPtr.Zero))
                     {
-                        failure = "Interface detail failed: " + Marshal.GetLastWin32Error();
+                        int error = Marshal.GetLastWin32Error();
+                        failure = R("Interface detail failed: {0}", error);
                         return false;
                     }
                     string? path = Marshal.PtrToStringUni(IntPtr.Add(detail, 4));
@@ -180,9 +185,10 @@ internal static class SurfaceHid
     // Require the entire known top-level identity, one matching 32-bit value,
     // AND ask Windows to construct the report in memory and compare every byte.
     // Descriptor agreement reduces risk, but cannot prove firmware semantics.
-    private static bool ExactLayout(SafeFileHandle h, out string detail)
+    private static bool ExactLayout(SafeFileHandle h, out string detail, string language = "en")
     {
-        detail = "HidD_GetPreparsedData failed";
+        string R(string text, params object[] args) => ReportLocalization.Format(language, text, args);
+        detail = R("HidD_GetPreparsedData failed");
         if (!HidD_GetPreparsedData(h, out IntPtr p)) return false;
         IntPtr caps = Marshal.AllocHGlobal(64);
         try
@@ -191,14 +197,14 @@ internal static class SurfaceHid
             if (status != HidSuccess) { detail = $"HidP_GetCaps 0x{status:X8}"; return false; }
             ushort page = (ushort)Marshal.ReadInt16(caps, 2), usage = (ushort)Marshal.ReadInt16(caps, 0);
             ushort length = (ushort)Marshal.ReadInt16(caps, 8), count = (ushort)Marshal.ReadInt16(caps, 60);
-            detail = $"HID {page:X4}:{usage:X4}, feature bytes={length}, values={count}";
+            detail = R("HID {0:X4}:{1:X4}, feature bytes={2}, values={3}", page, usage, length, count);
             if (page != 0xFF05 || usage != 0x0050 || length != 61 || count == 0 || count > 256)
-            { detail += " — descriptor mismatch"; return false; }
+            { detail += " — " + R("descriptor mismatch"); return false; }
             IntPtr values = Marshal.AllocHGlobal(count * 72);
             try
             {
                 status = HidP_GetValueCaps(2, values, ref count, p);
-                if (status != HidSuccess || count > 256) { detail += $" — value caps 0x{status:X8}"; return false; }
+                if (status != HidSuccess || count > 256) { detail += " — " + R("value caps 0x{0:X8}", status); return false; }
                 int matches = 0, reportFields = 0;
                 ushort link = 0;
                 for (int i = 0; i < count; i++)
@@ -217,19 +223,19 @@ internal static class SurfaceHid
                     link = (ushort)Marshal.ReadInt16(v, 6);
                 }
                 if (matches != 1 || reportFields != 1)
-                { detail += $" — report 24 fields={reportFields}, matches={matches}"; return false; }
+                { detail += " — " + R("report 24 fields={0}, matches={1}", reportFields, matches); return false; }
                 // Refuse a report with buttons as well. If the device has feature
                 // buttons on any report, conservatively decline until reviewed.
                 if (Marshal.ReadInt16(caps, 58) != 0)
-                { detail += " — feature buttons present"; return false; }
+                { detail += " — " + R("feature buttons present"); return false; }
                 byte[] report = new byte[length];
                 status = HidP_InitializeReportForID(2, 0x24, p, report, length);
                 if (status != HidSuccess)
-                { detail += $" — report init 0x{status:X8}"; return false; }
+                { detail += " — " + R("report init 0x{0:X8}", status); return false; }
                 status = HidP_SetUsageValue(2, 0xFF05, link, 0x0086, 0x01FF00FF, p, report, length);
                 if (status != HidSuccess || !CoverCompatibility.MatchesReport(report))
-                { detail += $" — report encoding mismatch (0x{status:X8})"; return false; }
-                detail += " — exact report match (not hardware-tested)";
+                { detail += " — " + R("report encoding mismatch (0x{0:X8})", status); return false; }
+                detail += " — " + R("exact report match (not hardware-tested)");
                 return true;
             }
             finally { Marshal.FreeHGlobal(values); }

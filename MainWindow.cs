@@ -41,7 +41,7 @@ internal sealed class MainWindow : Form
     internal MainWindow(bool startHidden)
     {
         this.startHidden = startHidden;
-        Text = "SurfaceBacklightPit 1.2.0";
+        Text = "SurfaceBacklightPit 1.2.1";
         Icon = inactiveIcon;
         Font = new Font("Segoe UI", 10);
         AutoScaleMode = AutoScaleMode.Dpi;
@@ -369,7 +369,8 @@ internal sealed class MainWindow : Form
             // Diagnostics do not send reports. Leave verified profiles alone
             // unless the user deliberately switches to experimental testing.
             if (experimentalCover != null) RevokeExperimental();
-            var diagnosis = await Task.Run(SurfaceHid.Diagnose);
+            string language = settings.Language;
+            var diagnosis = await Task.Run(() => SurfaceHid.Diagnose(language));
             if (quitting || IsDisposed) return;
             var copy = MessageBox.Show(this, diagnosis.Report + "\n\n" +
                 T("Bericht in die Zwischenablage kopieren?", "Copy the report to clipboard?"),

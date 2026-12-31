@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.1 (developer test build — release pending)
+
+- Localize the read-only cover diagnosis and its copied report in all five app languages; preserve hardware identifiers, HID API names and numeric codes.
+- Add automated report localization checks. No change to the HID validation conditions, transmitted reports or profile scheduler.
+- The developer confirmed 1.2.0 detection, diagnosis and backlight control on the Surface Pro 5 / 045E:09C0. Windows restart/autostart was not retested; 1.2.1 still requires a new regression and scan check.
+
 ## 1.2.0 (developer test build — release pending)
 
 - Recognize seven additional classic Type Cover PIDs as experimental; keep verified 09C0 control unchanged.

@@ -60,3 +60,27 @@ expected[5] = 1;
 Assert(!CoverCompatibility.MatchesReport(expected), "wrong padding");
 Assert(!CoverCompatibility.MatchesReport(new byte[60]), "wrong length");
 Console.WriteLine("16 cover identification and report checks passed (no hardware I/O).");
+
+var reportLanguages = new[] { "de", "en", "fr", "es", "hi" };
+foreach (var lang in reportLanguages)
+{
+    foreach (string key in ReportLocalization.Keys)
+    {
+        // Every format string must be well-formed and accept its numeric arguments.
+        string rendered = ReportLocalization.Format(lang, key, 0xFF05, 0x0050, 61, 10);
+        Assert(!string.IsNullOrWhiteSpace(rendered) && !rendered.Contains("{0"), $"report {lang}: {key}");
+    }
+    string hid = ReportLocalization.Format(lang, "HID {0:X4}:{1:X4}, feature bytes={2}, values={3}", 0xFF05, 0x0050, 61, 10);
+    Assert(hid.Contains("FF05:0050") && hid.Contains("61") && hid.Contains("10"), "HID values " + lang);
+    string error = ReportLocalization.Format(lang, "report encoding mismatch (0x{0:X8})", 0x110000);
+    Assert(error.Contains("0x00110000"), "error code " + lang);
+}
+Assert(ReportLocalization.Format("de", "Type Cover diagnosis (read-only)") == "Type-Cover-Diagnose (nur lesend)", "German report title");
+Assert(ReportLocalization.Format("de", "descriptor accepted") == "HID-Deskriptor akzeptiert", "German success");
+Assert(ReportLocalization.Format("fr", "No experimental collection approved.") == "Aucune collection expérimentale autorisée.", "French status");
+Assert(ReportLocalization.Format("es", "No experimental collection approved.") == "Ninguna colección experimental autorizada.", "Spanish status");
+Assert(ReportLocalization.Format("hi", "No experimental collection approved.") == "कोई प्रायोगिक कलेक्शन स्वीकृत नहीं है।", "Hindi status");
+Assert(ReportLocalization.Format("en", "descriptor accepted") == "descriptor accepted", "English unchanged");
+Assert(ReportLocalization.Format("unknown", "descriptor accepted") == "descriptor accepted", "unknown language fallback");
+Assert(ReportLocalization.LegacyDetail("de", "HID: FF05:0050, bytes=61, values=10, range=True") == "HID: FF05:0050, Bytes=61, Werte=10, Bereich=True", "legacy labels retain values");
+Console.WriteLine($"{ReportLocalization.Keys.Count * reportLanguages.Length + 18} report localization checks passed (5 languages).");
