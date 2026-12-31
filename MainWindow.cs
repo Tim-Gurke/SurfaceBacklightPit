@@ -12,7 +12,8 @@ internal sealed class MainWindow : Form
     private readonly CheckBox enabled = new(), startup = new(), pauseDisplay = new(), mouseActivity = new(), lowEnabled = new(), energyEnabled = new();
     private readonly ComboBox ac = new(), battery = new(), saver = new(), threshold = new(), energyDuration = new(), language = new(), theme = new();
     private readonly Label heading = new(), status = new(), power = new(), acLabel = new(), batteryLabel = new(), saverLabel = new(), thresholdLabel = new(), languageLabel = new(), hint = new(), energyLabel = new(), energyState = new(), profileLabel = new(), themeLabel = new();
-    private readonly Button test = new(), scan = new(), hide = new();
+    private readonly Button test = new(), scan = new(), hide = new(), diagnose = new();
+    private SurfaceHid.Candidate? experimentalCover;
     private readonly NotifyIcon tray = new();
     private readonly ToolStripMenuItem openItem = new(), pauseItem = new(), exitItem = new();
     private readonly System.Windows.Forms.Timer timer = new() { Interval = 1000 };
@@ -40,7 +41,7 @@ internal sealed class MainWindow : Form
     internal MainWindow(bool startHidden)
     {
         this.startHidden = startHidden;
-        Text = "SurfaceBacklightPit 1.1.0";
+        Text = "SurfaceBacklightPit 1.2.0";
         Icon = inactiveIcon;
         Font = new Font("Segoe UI", 10);
         AutoScaleMode = AutoScaleMode.Dpi;
@@ -116,7 +117,7 @@ internal sealed class MainWindow : Form
         if (!highContrast) hint.ForeColor = dark ? Color.FromArgb(183, 192, 204) : Color.FromArgb(76, 91, 109);
         Wide(hint, 16);
         var buttons = new FlowLayoutPanel { AutoSize = true, WrapContents = true };
-        foreach (var b in new[] { test, scan, hide })
+        foreach (var b in new[] { test, scan, hide, diagnose })
         {
             b.AutoSize = true; b.Padding = new Padding(5, 4, 5, 4); b.Margin = new Padding(0, 0, 8, 0);
             buttons.Controls.Add(b);
@@ -126,7 +127,7 @@ internal sealed class MainWindow : Form
             test.BackColor = Color.FromArgb(32, 99, 164); test.ForeColor = Color.White; test.FlatStyle = FlatStyle.Flat;
             if (dark)
             {
-                foreach (var b in new[] { scan, hide })
+                foreach (var b in new[] { scan, hide, diagnose })
                 {
                     b.BackColor = Color.FromArgb(43, 46, 50);
                     b.ForeColor = ForeColor;
@@ -145,6 +146,7 @@ internal sealed class MainWindow : Form
         exitItem.Click += (_, _) => { quitting = true; Close(); };
         hide.Click += (_, _) => Hide();
         scan.Click += async (_, _) => await DeviceCommand(false);
+        diagnose.Click += async (_, _) => await DiagnoseCover();
         test.Click += async (_, _) => await ToggleTest();
         enabled.CheckedChanged += (_, _) => SaveAndReset();
         ac.SelectedIndexChanged += (_, _) => SaveAndReset();
@@ -174,7 +176,7 @@ internal sealed class MainWindow : Form
             if (initializing || theme.SelectedIndex < 0) return;
             string previous = settings.Theme;
             settings.Theme = ThemeModes[theme.SelectedIndex];
-            try { settings.Save(); }
+            try { SaveSettings(); }
             catch (Exception ex)
             {
                 settings.Theme = previous;
@@ -226,6 +228,7 @@ internal sealed class MainWindow : Form
                       "Times are approximate. Low battery profile applies only on battery. The light test ends after 60 s or via the button.");
         UpdateTestText();
         scan.Text = T("Gerät suchen", "Find device");
+        diagnose.Text = T("Cover-Diagnose", "Cover diagnosis");
         hide.Text = T("Minimieren", "Hide");
         openItem.Text = T("Öffnen", "Open");
         exitItem.Text = T("Beenden", "Exit");
@@ -271,7 +274,7 @@ internal sealed class MainWindow : Form
         UpdateIcon();
         previousMode = int.MinValue;
         nextPulse = 0;
-        try { settings.Save(); } catch (Exception ex) { MessageBox.Show(ex.Message, "SurfaceBacklightPit"); }
+        try { SaveSettings(); } catch (Exception ex) { MessageBox.Show(ex.Message, "SurfaceBacklightPit"); }
     }
 
     private void FitWindow()
@@ -312,19 +315,23 @@ internal sealed class MainWindow : Form
     private async Task<bool> DeviceCommand(bool send)
     {
         if (busy || quitting) return false;
-        busy = true; test.Enabled = scan.Enabled = false;
+        busy = true; test.Enabled = scan.Enabled = diagnose.Enabled = false;
+        var selected = experimentalCover;
         if (send) nextPulse = Environment.TickCount64 + 15000;
         try
         {
-            var result = await Task.Run(() => SurfaceHid.Pulse(send));
+            var result = await Task.Run(() => selected == null ? SurfaceHid.Pulse(send) : SurfaceHid.ExperimentalPulse(selected, send));
             if (quitting || IsDisposed) return false;
             if (result.Ok)
             {
-                SetStatus(send ? T("Type Cover erkannt · Lichtbefehl OK", "Type Cover detected · light command OK")
+                if (selected != null)
+                    SetStatus(T("Experimentelles Cover · ", "Experimental cover · ") + result.Detail + (send ? " · OK" : ""));
+                else SetStatus(send ? T("Type Cover erkannt · Lichtbefehl OK", "Type Cover detected · light command OK")
                                : T("Kompatibles Type Cover erkannt (045E:09C0)", "Compatible Type Cover detected (045E:09C0)"));
             }
             else
             {
+                if (selected != null) RevokeExperimental();
                 SetStatus(T("Kein Lichtbefehl: ", "No light command: ") + result.Detail +
                           (result.Error == 0 ? "" : $" (Win32 {result.Error})") +
                           (result.Error == 5 ? T(" · ggf. als Administrator testen", " · try running as administrator") : ""));
@@ -332,8 +339,75 @@ internal sealed class MainWindow : Form
             }
             return result.Ok;
         }
-        catch (Exception ex) { if (!quitting) SetStatus(ex.Message); return false; }
-        finally { busy = false; if (!quitting) test.Enabled = scan.Enabled = true; }
+        catch (Exception ex) { if (!quitting) { if (selected != null) RevokeExperimental(); SetStatus(ex.Message); } return false; }
+        finally { busy = false; if (!quitting) test.Enabled = scan.Enabled = diagnose.Enabled = true; }
+    }
+
+    // Experimental assent and the enabled switch must not restore at startup.
+    private void SaveSettings()
+    {
+        bool wasEnabled = settings.Enabled;
+        if (experimentalCover != null) settings.Enabled = false;
+        try { settings.Save(); }
+        finally { settings.Enabled = wasEnabled; }
+    }
+
+    private void RevokeExperimental()
+    {
+        experimentalCover = null;
+        if (testUntil > 0) StopTest();
+        if (enabled.Checked) enabled.Checked = false;
+    }
+
+    private async Task DiagnoseCover()
+    {
+        if (busy || quitting) return;
+        busy = true;
+        test.Enabled = scan.Enabled = diagnose.Enabled = false;
+        try
+        {
+            // Diagnostics do not send reports. Leave verified profiles alone
+            // unless the user deliberately switches to experimental testing.
+            if (experimentalCover != null) RevokeExperimental();
+            var diagnosis = await Task.Run(SurfaceHid.Diagnose);
+            if (quitting || IsDisposed) return;
+            var copy = MessageBox.Show(this, diagnosis.Report + "\n\n" +
+                T("Bericht in die Zwischenablage kopieren?", "Copy the report to clipboard?"),
+                T("Cover-Diagnose (nur lesend)", "Cover diagnosis (read-only)"),
+                MessageBoxButtons.YesNo, MessageBoxIcon.Information, MessageBoxDefaultButton.Button2);
+            if (copy == DialogResult.Yes)
+            {
+                try { Clipboard.SetText(diagnosis.Report); }
+                catch (Exception ex) { MessageBox.Show(this, ex.Message, "SurfaceBacklightPit"); }
+            }
+            if (diagnosis.Candidate is not { } candidate) return;
+            if (MessageBox.Show(this, candidate.Identity.Label + "\n\n" +
+                T("Experimentelles Cover: Die HID-Struktur passt, die Funktion ist aber nicht praktisch bestätigt. Speichere deine Arbeit. Möchtest du genau einen Lichtbefehl testen? Warte möglichst vor dem Bestätigen, bis die Tastaturbeleuchtung ausgegangen ist, und benutze eine externe Maus.",
+                  "Experimental cover: The HID descriptor matches, but the hardware is unverified. Save your work. Do you want to send one light command? If possible, wait until the keyboard light is off and use an external mouse."),
+                "SurfaceBacklightPit", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
+            // Do not accidentally enable ongoing control, even if a saved
+            // verified-cover profile was enabled when the app started.
+            RevokeExperimental();
+            if (quitting || locked || sleeping || (displayKnown && displayOff)) return;
+            var result = await Task.Run(() => SurfaceHid.ExperimentalPulse(candidate, true));
+            if (quitting || IsDisposed) return;
+            if (!result.Ok)
+            {
+                SetStatus(T("Kein Lichtbefehl: ", "No light command: ") + result.Detail + (result.Error == 0 ? "" : $" (Win32 {result.Error})"));
+                return;
+            }
+            if (MessageBox.Show(this,
+                T("Ist die Beleuchtung durch den Test angegangen, und arbeitet das Cover normal? Nur mit Ja wird die experimentelle Steuerung für diese Sitzung freigegeben. Danach kannst du sie manuell aktivieren.",
+                  "Did the light turn on because of the test, and is the cover working normally? Only Yes allows experimental control for this session. You can then enable control manually."),
+                "SurfaceBacklightPit", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) == DialogResult.Yes)
+            {
+                experimentalCover = candidate;
+                SetStatus(T("Experimentelles Cover freigegeben · ", "Experimental cover approved · ") + candidate.Identity.Label);
+            }
+            else SetStatus(T("Experimenteller Test beendet · keine Freigabe", "Experimental test ended · not approved"));
+        }
+        catch (Exception ex) { if (!quitting) { if (experimentalCover != null) RevokeExperimental(); SetStatus(ex.Message); } }
+        finally { busy = false; if (!quitting) test.Enabled = scan.Enabled = diagnose.Enabled = true; }
     }
 
     private static Icon LoadIcon(string name)
@@ -432,7 +506,7 @@ internal sealed class MainWindow : Form
         testUntil = 0;
         UpdateTestText();
         UpdateIcon();
-        SetStatus(T("Lichttest beendet · Normalbetrieb", "Light test ended · normal operation"));
+        SetStatus(experimentalCover != null ? T("Experimentelles Cover freigegeben · ", "Experimental cover approved · ") + experimentalCover.Identity.Label : T("Lichttest beendet · Normalbetrieb", "Light test ended · normal operation"));
     }
 
     private async Task ToggleTest()

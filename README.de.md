@@ -12,6 +12,10 @@ Kostenloses, quelloffenes Windows-Tool für das Type Cover am Surface Pro. Ein b
 
 > Version 1.1.0: am Surface Pro 5 des Entwicklers getestet. Die Links zum exakten Build und zu den Prüfberichten stehen unter Sicherheit und Überprüfung. Version 1.0.0-rc.1 wurde nach einem Windows-Absturz zurückgezogen; die Ursache ist noch nicht bestätigt.
 
+## Kompatibilitätstest 1.2.0
+
+Der Testzweig 1.2.0 führt ausdrücklich zustimmungspflichtige experimentelle Unterstützung für weitere klassische Type Cover ein. Die [Kompatibilitätstabelle mit Testanleitung](docs/compatibility.de.md) trennt bestätigte Hardware von Testkandidaten. Der stabile Download 1.1.0 und seine unten dokumentierten Prüfungen bleiben unverändert. Der neue Build muss vor Veröffentlichung gesondert geprüft und praktisch getestet werden.
+
 ## Screenshots
 
 | Helle Darstellung | Dunkle Darstellung |

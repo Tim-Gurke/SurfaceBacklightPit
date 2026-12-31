@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0 (developer test build — release pending)
+
+- Recognize seven additional classic Type Cover PIDs as experimental; keep verified 09C0 control unchanged.
+- Read-only, clipboard-copyable diagnosis; validate the descriptor and exact Windows-generated feature report before a single explicitly approved test.
+- Only enable experimental control after positive user confirmation, for the current session; revoke on error. Never persist experimental activation or send experimental commands at startup.
+- Add English/German compatibility matrices and 16 automated hardware-ID/report checks; physical compatibility remains unverified.
+
 ## 1.1.0 (first stable release candidate)
 
 - Promotes the successfully tested 1.0.4 functionality without hardware or behavior changes.

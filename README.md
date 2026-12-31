@@ -12,6 +12,10 @@ Free, open-source Windows tray utility for the Surface Pro keyboard backlight ti
 
 > Version 1.1.0: tested on the developer's Surface Pro 5. See the verification section for the exact build and scan report links. The previous 1.0.0-rc.1 is withdrawn from testing after a Windows crash; cause not confirmed.
 
+## 1.2.0 compatibility testing
+
+The 1.2.0 test branch introduces explicitly opt-in experimental support for additional classic Type Covers. The [compatibility matrix and test instructions](docs/compatibility.md) distinguish verified hardware from candidates; the 1.1.0 stable download and its verification information below are unchanged. The new build requires separate scans and physical testing before release.
+
 ## Screenshots
 
 | Light appearance | Dark appearance |
